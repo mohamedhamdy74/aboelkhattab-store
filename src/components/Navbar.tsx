@@ -40,10 +40,7 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.nav 
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+      <nav 
         className="fixed top-0 left-0 right-0 z-50 bg-black/40 backdrop-blur-md border-b border-white/10"
       >
         <div className="container mx-auto px-4 h-20 flex items-center justify-between">
@@ -157,7 +154,7 @@ export default function Navbar() {
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.nav>
+      </nav>
 
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>

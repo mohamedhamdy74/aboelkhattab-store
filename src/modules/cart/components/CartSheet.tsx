@@ -135,6 +135,7 @@ export default function CartSheet({ isOpen, onClose }: Props) {
                         src={item.image || "/images/img1.jpg"}
                         alt={isAr ? item.nameAr : item.nameEn}
                         fill
+                        sizes="96px"
                         className="object-cover"
                       />
                     </div>

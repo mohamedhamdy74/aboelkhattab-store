@@ -25,14 +25,21 @@ export default function FeaturedProducts({ products }: { products: ProductWithDe
   const [itemsPerView, setItemsPerView] = useState(4);
 
   useEffect(() => {
+    let rafId: number;
     const handleResize = () => {
-      if (window.innerWidth < 640) setItemsPerView(1);
-      else if (window.innerWidth < 1024) setItemsPerView(2);
-      else setItemsPerView(4);
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        if (window.innerWidth < 640) setItemsPerView(1);
+        else if (window.innerWidth < 1024) setItemsPerView(2);
+        else setItemsPerView(4);
+      });
     };
     handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const totalPages = Math.ceil(products.length / itemsPerView);
@@ -88,9 +95,8 @@ export default function FeaturedProducts({ products }: { products: ProductWithDe
                   className="flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
                 >
                   <Link href={`/products/${product.id}` as any}>
-                    <motion.div
-                      whileHover={{ y: -10 }}
-                      className="bg-zinc-900/40 border border-white/5 rounded-3xl overflow-hidden group hover:border-yellow-500/30 transition-all duration-500 shadow-2xl h-full flex flex-col"
+                    <div
+                      className="bg-zinc-900/40 border border-white/5 rounded-3xl overflow-hidden group hover:border-yellow-500/30 transition-all duration-500 shadow-2xl h-full flex flex-col hover:-translate-y-2.5"
                     >
                       {/* Image Container */}
                       <div className="relative aspect-square overflow-hidden bg-zinc-950">
@@ -125,7 +131,7 @@ export default function FeaturedProducts({ products }: { products: ProductWithDe
                           <AddToCartButton product={product} variant={defaultVariant} />
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   </Link>
                 </div>
               );

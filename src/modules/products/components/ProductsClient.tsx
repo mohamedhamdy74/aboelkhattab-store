@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useCallback, useTransition, useEffect, memo } from "react";
 import { useLocale } from "next-intl";
 import { Category, Product, ProductVariant } from "@prisma/client";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { Search, X, ShoppingBag, ChevronLeft, ChevronRight } from "lucide-react";
-import { Link } from "../../../i18n/routing";
+import { Search, X, ShoppingBag, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Link, useRouter } from "../../../i18n/routing";
 import { useCart } from "@/store/useCart";
 
 type ProductWithDetails = Product & {
@@ -26,29 +26,37 @@ interface Props {
 
 export default function ProductsClient({ initialProducts, categories, selectedCategory, initialSearch, initialCategoryId, currentPage, totalPages }: Props) {
   const locale = useLocale();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const [searchTerm, setSearchTerm] = useState(initialSearch);
-  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
 
-  // Proper debounce with useEffect - only reacts to searchTerm changes
+  // Navigate via URL when search changes (debounced)
   useEffect(() => {
+    // Skip the initial render / sync
+    if (searchTerm === initialSearch) return;
+
     const timer = setTimeout(() => {
-      setDebouncedSearch(searchTerm);
-    }, 400);
+      let url = "/products?page=1";
+      if (initialCategoryId) url += `&category=${initialCategoryId}`;
+      if (searchTerm) url += `&q=${encodeURIComponent(searchTerm)}`;
+      startTransition(() => {
+        router.replace(url as any);
+      });
+    }, 500);
     return () => clearTimeout(timer);
-  }, [searchTerm]);
+  }, [searchTerm, initialCategoryId, initialSearch, router]);
 
-  const filteredProducts = useMemo(() => {
-    if (!debouncedSearch) return initialProducts;
-    const q = debouncedSearch.toLowerCase();
-    return initialProducts.filter((p) =>
-      p.nameAr.toLowerCase().includes(q) ||
-      p.nameEn.toLowerCase().includes(q) ||
-      (p.descriptionAr && p.descriptionAr.toLowerCase().includes(q)) ||
-      (p.descriptionEn && p.descriptionEn.toLowerCase().includes(q))
-    );
-  }, [initialProducts, debouncedSearch]);
+  // Category change handler - uses startTransition for instant feedback
+  const handleCategoryChange = useCallback((catId?: string) => {
+    const url = catId 
+      ? `/products?category=${catId}${searchTerm ? `&q=${encodeURIComponent(searchTerm)}` : ""}`
+      : `/products${searchTerm ? `?q=${encodeURIComponent(searchTerm)}` : ""}`;
+    startTransition(() => {
+      router.push(url as any);
+    });
+  }, [searchTerm, router]);
 
-  // Build category link href
+  // Build page href for pagination
   const getPageHref = (page: number) => {
     let url = `/products?page=${page}`;
     if (initialCategoryId) url += `&category=${initialCategoryId}`;
@@ -56,21 +64,19 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
     return url;
   };
 
-  const getCategoryHref = (catId?: string) => {
-    if (!catId) return "/products";
-    return `/products?category=${catId}${initialSearch ? `&q=${encodeURIComponent(initialSearch)}` : ""}`;
-  };
-
   return (
     <div className="space-y-12">
       {/* Search and Filter Section */}
-      {/* ... (Search input and categories) */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-xl relative z-20">
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
           
           <div className="relative w-full md:w-1/2">
             <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-zinc-500">
-              <Search size={20} />
+              {isPending ? (
+                <Loader2 size={20} className="animate-spin text-yellow-500" />
+              ) : (
+                <Search size={20} />
+              )}
             </div>
             <input 
               type="text" 
@@ -90,20 +96,20 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
           </div>
 
           <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-4 md:pb-0 scrollbar-hide">
-            <Link
-              href="/products"
-              className={`px-6 py-3 rounded-full font-bold whitespace-nowrap transition-all duration-300 border ${!initialCategoryId ? "bg-yellow-500 text-black border-yellow-500" : "bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-700"}`}
+            <button
+              onClick={() => handleCategoryChange()}
+              className={`px-6 py-3 rounded-full font-bold whitespace-nowrap transition-all duration-300 border cursor-pointer ${!initialCategoryId ? "bg-yellow-500 text-black border-yellow-500" : "bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-700"}`}
             >
               {locale === "ar" ? "الكل" : "All"}
-            </Link>
+            </button>
             {categories.map((cat) => (
-              <Link
+              <button
                 key={cat.id}
-                href={getCategoryHref(cat.id) as any}
-                className={`px-6 py-3 rounded-full font-bold whitespace-nowrap transition-all duration-300 border ${initialCategoryId === cat.id ? "bg-yellow-500 text-black border-yellow-500" : "bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-700"}`}
+                onClick={() => handleCategoryChange(cat.id)}
+                className={`px-6 py-3 rounded-full font-bold whitespace-nowrap transition-all duration-300 border cursor-pointer ${initialCategoryId === cat.id ? "bg-yellow-500 text-black border-yellow-500" : "bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-700"}`}
               >
                 {locale === "ar" ? cat.nameAr : cat.nameEn}
-              </Link>
+              </button>
             ))}
           </div>
           
@@ -135,64 +141,29 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
       )}
 
       {/* Products Grid */}
-      {filteredProducts.length === 0 && (
-         <div className="w-full py-24 flex flex-col items-center justify-center text-zinc-500">
-             <Search size={48} className="mb-4 opacity-50" />
-             <h3 className="text-xl font-bold">{locale === 'ar' ? 'لم يتم العثور على منتجات' : 'No products found'}</h3>
-         </div>
-      )}
+      <div className="relative">
+        {/* Loading overlay - shows during transition without blocking UI */}
+        {isPending && (
+          <div className="absolute inset-0 bg-zinc-950/40 backdrop-blur-[1px] z-10 rounded-2xl flex items-center justify-center pointer-events-none">
+            <Loader2 size={32} className="animate-spin text-yellow-500" />
+          </div>
+        )}
 
-      {filteredProducts.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredProducts.map((product, index) => {
-            const defaultVariant = product.variants.find(v => v.isDefault) || product.variants[0];
-            
-            return (
-              <Link key={product.id} href={`/products/${product.id}` as any}>
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.05 }}
-                  className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden group hover:border-yellow-500/30 transition-colors shadow-lg flex flex-col cursor-pointer h-full"
-                >
-                  <div className="relative aspect-square overflow-hidden bg-zinc-950">
-                    <Image 
-                      src={product.image || "/images/img1.jpg"} 
-                      alt={locale === "ar" ? product.nameAr : product.nameEn} 
-                      fill 
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                      className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"
-                    />
-                    <div className="absolute top-4 left-4 z-20">
-                      <span className="px-3 py-1 bg-black/60 backdrop-blur-md text-yellow-500 text-xs font-bold rounded-full border border-yellow-500/20">
-                        {locale === "ar" ? product.category.nameAr : product.category.nameEn}
-                      </span>
-                    </div>
-                  </div>
+        {initialProducts.length === 0 && (
+          <div className="w-full py-24 flex flex-col items-center justify-center text-zinc-500">
+            <Search size={48} className="mb-4 opacity-50" />
+            <h3 className="text-xl font-bold">{locale === 'ar' ? 'لم يتم العثور على منتجات' : 'No products found'}</h3>
+          </div>
+        )}
 
-                  <div className="p-6 flex-1 flex flex-col">
-                    <h3 className="text-lg font-bold text-white mb-2 line-clamp-1">
-                      {locale === "ar" ? product.nameAr : product.nameEn}
-                    </h3>
-                    {defaultVariant?.price && (
-                      <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-4">
-                        <span className="text-xl font-bold text-yellow-500">
-                          {defaultVariant.price} <span className="text-sm font-medium text-zinc-500">EGP</span>
-                        </span>
-                        <AddToCartButton 
-                          product={product} 
-                          variant={defaultVariant} 
-                          locale={locale as any} 
-                        />
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
+        {initialProducts.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {initialProducts.map((product) => (
+              <ProductCard key={product.id} product={product} locale={locale} />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Pagination UI */}
       {totalPages > 1 && (
@@ -238,6 +209,55 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
     </div>
   );
 }
+
+// Memoized product card - prevents unnecessary re-renders
+const ProductCard = memo(function ProductCard({ product, locale }: { product: ProductWithDetails; locale: string }) {
+  const defaultVariant = product.variants.find(v => v.isDefault) || product.variants[0];
+  
+  return (
+    <Link key={product.id} href={`/products/${product.id}` as any}>
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden group hover:border-yellow-500/30 transition-colors shadow-lg flex flex-col cursor-pointer h-full"
+      >
+        <div className="relative aspect-square overflow-hidden bg-zinc-950">
+          <Image 
+            src={product.image || "/images/img1.jpg"} 
+            alt={locale === "ar" ? product.nameAr : product.nameEn} 
+            fill 
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"
+          />
+          <div className="absolute top-4 left-4 z-20">
+            <span className="px-3 py-1 bg-black/60 backdrop-blur-md text-yellow-500 text-xs font-bold rounded-full border border-yellow-500/20">
+              {locale === "ar" ? product.category.nameAr : product.category.nameEn}
+            </span>
+          </div>
+        </div>
+
+        <div className="p-6 flex-1 flex flex-col">
+          <h3 className="text-lg font-bold text-white mb-2 line-clamp-1">
+            {locale === "ar" ? product.nameAr : product.nameEn}
+          </h3>
+          {defaultVariant?.price && (
+            <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-4">
+              <span className="text-xl font-bold text-yellow-500">
+                {defaultVariant.price} <span className="text-sm font-medium text-zinc-500">EGP</span>
+              </span>
+              <AddToCartButton 
+                product={product} 
+                variant={defaultVariant} 
+                locale={locale as any} 
+              />
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </Link>
+  );
+});
 
 function AddToCartButton({ product, variant, locale }: { product: any, variant: any, locale: "ar" | "en" }) {
   const addItem = useCart(state => state.addItem);

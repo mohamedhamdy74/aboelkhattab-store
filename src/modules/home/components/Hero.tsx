@@ -46,7 +46,7 @@ export default function Hero() {
               fill
               sizes="100vw"
               className="object-cover opacity-60"
-              priority
+              priority={currentSlide === 0}
             />
             {/* Overlay Gradient */}
             <div className="absolute inset-0 bg-linear-to-b from-black/80 via-black/40 to-black/90" />
