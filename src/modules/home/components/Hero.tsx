@@ -45,19 +45,18 @@ export default function Hero() {
               alt="Background"
               fill
               sizes="100vw"
-              className="object-cover opacity-35 dark:opacity-60 transition-opacity duration-700"
+              className="object-cover opacity-90 dark:opacity-65 transition-opacity duration-700"
               priority={currentSlide === 0}
             />
-            {/* Overlay Gradient for high readability in both modes */}
-            <div className="absolute inset-0 bg-linear-to-b from-[#faf8f5]/85 via-[#faf8f5]/70 to-[#faf8f5] dark:from-black/85 dark:via-black/50 dark:to-black/95 transition-colors duration-300" />
-            <div className="absolute inset-0 bg-radial-gradient(circle_at_center,transparent_0%,#faf8f5_100%) dark:bg-radial-gradient(circle_at_center,transparent_0%,black_100%) opacity-60" />
+            {/* Overlay Gradient: subtle cinematic contrast directly on photo */}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-[#faf8f5] dark:from-black/80 dark:via-black/40 dark:to-black transition-colors duration-300" />
           </motion.div>
         </AnimatePresence>
       </div>
 
       {/* Decorative Warm Blurs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-1">
-        <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] rounded-full bg-amber-500/15 dark:bg-yellow-500/10 blur-[130px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] rounded-full bg-amber-500/10 dark:bg-yellow-500/10 blur-[130px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-orange-400/10 dark:bg-indigo-600/10 blur-[150px]" />
       </div>
 
@@ -69,7 +68,7 @@ export default function Hero() {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="mb-8"
         >
-          <div className="relative w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-amber-500/60 dark:border-yellow-500/40 shadow-2xl shadow-amber-500/25 dark:shadow-yellow-500/20 backdrop-blur-sm bg-white/20 dark:bg-black/20">
+          <div className="relative w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-amber-400/80 shadow-[0_0_45px_rgba(217,119,6,0.4)] backdrop-blur-xs bg-black/30">
             <Image
               src="/images/logo.jpg"
               alt="Abu Alkhattab Logo"
@@ -86,9 +85,11 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-          className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-transparent bg-clip-text bg-linear-to-r from-amber-800 via-amber-600 to-yellow-600 dark:from-yellow-100 dark:via-yellow-400 dark:to-yellow-500 pb-4 drop-shadow-sm font-cairo tracking-tight"
+          className="text-4xl md:text-6xl lg:text-7xl font-extrabold pb-4 font-cairo tracking-tight"
         >
-          {t("title")}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-100 drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+            {t("title")}
+          </span>
         </motion.h1>
 
         {/* Subtitle */}
@@ -96,7 +97,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-          className="text-lg md:text-2xl text-stone-700 dark:text-zinc-200 max-w-2xl font-semibold tracking-wide mb-12 drop-shadow-xs font-cairo"
+          className="text-lg md:text-2xl text-stone-100 max-w-2xl font-bold tracking-wide mb-10 font-cairo drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]"
         >
           {t("subtitle")}
         </motion.p>
@@ -113,7 +114,7 @@ export default function Hero() {
             href="https://wa.me/201156732953"
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative px-9 py-4.5 font-black text-stone-950 bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 rounded-full overflow-hidden shadow-[0_0_35px_rgba(217,119,6,0.3)] hover:shadow-[0_0_55px_rgba(217,119,6,0.5)] transition-all duration-300 scale-100 hover:scale-105 active:scale-95 text-center min-w-[210px] cursor-pointer"
+            className="group relative px-9 py-4.5 font-black text-stone-950 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 rounded-full overflow-hidden shadow-[0_0_35px_rgba(217,119,6,0.4)] hover:shadow-[0_0_55px_rgba(217,119,6,0.6)] transition-all duration-300 scale-100 hover:scale-105 active:scale-95 text-center min-w-[210px] cursor-pointer"
           >
             <div className="absolute inset-0 w-full h-full bg-white/25 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 rounded-full" />
             <span className="relative z-10 text-lg font-cairo tracking-tight">{t("contactUs")}</span>
@@ -122,7 +123,7 @@ export default function Hero() {
           {/* Browse Products - Store */}
           <Link
             href="/products"
-            className="px-9 py-4.5 font-bold text-stone-800 dark:text-white border-2 border-amber-600/40 hover:border-amber-600 dark:border-yellow-500/40 dark:hover:border-yellow-500 rounded-full hover:bg-amber-500 dark:hover:bg-yellow-500 hover:text-stone-950 dark:hover:text-black transition-all duration-300 transform hover:scale-105 active:scale-95 text-lg font-cairo text-center bg-white/70 dark:bg-black/30 backdrop-blur-md min-w-[210px] shadow-sm cursor-pointer"
+            className="px-9 py-4.5 font-bold text-white border-2 border-amber-400/60 hover:border-amber-400 rounded-full hover:bg-amber-500 hover:text-stone-950 transition-all duration-300 transform hover:scale-105 active:scale-95 text-lg font-cairo text-center bg-black/40 backdrop-blur-sm min-w-[210px] shadow-lg cursor-pointer"
           >
             {t("browseProducts")}
           </Link>

@@ -53,6 +53,7 @@ export default function Navbar() {
                   src="/images/logo.jpg" 
                   alt="Logo" 
                   fill 
+                  sizes="48px"
                   className="object-cover"
                   priority
                 />

@@ -34,6 +34,7 @@ export default function About() {
                   src="/images/logo.jpg"
                   alt={t("title")}
                   fill
+                  sizes="450px"
                   className="object-cover opacity-15 dark:opacity-30 scale-125 blur-sm"
                 />
                 <div className="relative z-10 w-64 h-64 rounded-full overflow-hidden border-4 border-amber-500/80 dark:border-yellow-500/80 shadow-[0_0_40px_rgba(217,119,6,0.25)] dark:shadow-[0_0_50px_rgba(234,179,8,0.3)]">
@@ -41,6 +42,7 @@ export default function About() {
                     src="/images/logo.jpg"
                     alt={t("title")}
                     fill
+                    sizes="256px"
                     className="object-cover"
                   />
                 </div>
