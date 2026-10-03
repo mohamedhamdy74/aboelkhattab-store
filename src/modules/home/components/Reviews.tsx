@@ -48,13 +48,13 @@ export default function Reviews() {
   }, []);
 
   return (
-    <section className="py-24 bg-black relative overflow-hidden" id="reviews">
+    <section className="py-24 bg-[#faf8f5] dark:bg-black relative overflow-hidden transition-colors duration-300" id="reviews">
       {/* Decorative dynamic backgrounds */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-yellow-500/5 rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-indigo-600/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-amber-500/10 dark:bg-yellow-500/5 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-orange-400/10 dark:bg-indigo-600/5 rounded-full blur-[110px] pointer-events-none" />
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
+        <div className="flex flex-col lg:flex-row items-center gap-14 lg:gap-20">
 
           {/* Left Column: Title and Trust Indicators */}
           <motion.div
@@ -64,27 +64,29 @@ export default function Reviews() {
             transition={{ duration: 0.8 }}
             className="lg:w-1/3 text-center lg:text-right rtl:lg:text-right ltr:lg:text-left overflow-x-hidden"
           >
-            <h2 className="text-4xl md:text-5xl lg:text-7xl font-black text-white mb-8 font-cairo leading-tight">
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-stone-900 dark:text-white mb-6 font-cairo leading-tight tracking-tight">
               {t("title")}
             </h2>
 
-            <p className="text-zinc-400 text-lg md:text-2xl font-medium leading-relaxed mb-10 max-w-xl">
+            <p className="text-stone-600 dark:text-zinc-400 text-lg md:text-xl font-medium leading-relaxed mb-8 max-w-xl font-cairo">
               {t("subtitle")}
             </p>
 
-            {/* Navigation Arrows for Desktop (Lateral) - Forced LTR to keep icons pointing outward */}
-            <div className="hidden lg:flex items-center gap-6 mt-16" dir="ltr">
+            {/* Navigation Arrows for Desktop (Lateral) */}
+            <div className="hidden lg:flex items-center gap-5 mt-12" dir="ltr">
               <button
                 onClick={prevSlide}
-                className="p-5 rounded-full bg-zinc-900 border border-white/5 text-white hover:bg-yellow-500 hover:text-black transition-all duration-300 shadow-2xl active:scale-90 group"
+                aria-label="Previous Review"
+                className="p-4 rounded-full bg-white dark:bg-zinc-900 border border-stone-200 dark:border-white/5 text-stone-800 dark:text-white hover:bg-amber-500 hover:text-black dark:hover:bg-yellow-500 dark:hover:text-black transition-all duration-300 shadow-md active:scale-90 group cursor-pointer"
               >
-                <ChevronLeft size={28} className="transition-transform group-hover:-translate-x-1" />
+                <ChevronLeft size={26} className="transition-transform group-hover:-translate-x-0.5" />
               </button>
               <button
                 onClick={nextSlide}
-                className="p-5 rounded-full bg-zinc-900 border border-white/5 text-white hover:bg-yellow-500 hover:text-black transition-all duration-300 shadow-2xl active:scale-90 group"
+                aria-label="Next Review"
+                className="p-4 rounded-full bg-white dark:bg-zinc-900 border border-stone-200 dark:border-white/5 text-stone-800 dark:text-white hover:bg-amber-500 hover:text-black dark:hover:bg-yellow-500 dark:hover:text-black transition-all duration-300 shadow-md active:scale-90 group cursor-pointer"
               >
-                <ChevronRight size={28} className="transition-transform group-hover:translate-x-1" />
+                <ChevronRight size={26} className="transition-transform group-hover:translate-x-0.5" />
               </button>
             </div>
           </motion.div>
@@ -97,58 +99,61 @@ export default function Reviews() {
             transition={{ duration: 0.8 }}
             className="lg:w-2/3 w-full relative"
           >
-            <div className="relative rounded-[2.5rem] md:rounded-[4rem] overflow-hidden bg-zinc-950/40 border border-white/5 shadow-[0_0_120px_rgba(0,0,0,0.7)] backdrop-blur-sm group">
+            <div className="relative rounded-[2.5rem] md:rounded-[3.5rem] overflow-hidden bg-white dark:bg-zinc-950/40 border border-stone-200 dark:border-white/5 shadow-xl dark:shadow-[0_0_120px_rgba(0,0,0,0.7)] backdrop-blur-sm group">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 1.02 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full h-[75vh] md:h-[90vh] relative"
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-[65vh] md:h-[75vh] relative"
                 >
                   <Image
                     src={images[index]}
                     alt={`Review ${index + 1}`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 60vw"
-                    className="object-contain w-full h-full p-4 md:p-12"
-                    priority
+                    className="object-contain w-full h-full p-4 md:p-8"
+                    loading="lazy"
                   />
 
-                  {/* Decorative element */}
-                  <div className="absolute top-8 right-8 text-yellow-500/20 pointer-events-none opacity-30">
-                    <Quote size={80} />
+                  {/* Decorative quote */}
+                  <div className="absolute top-8 right-8 text-amber-500/15 dark:text-yellow-500/20 pointer-events-none opacity-40">
+                    <Quote size={70} />
                   </div>
                 </motion.div>
               </AnimatePresence>
 
-              {/* Floating Mobile Controls overlay - Forced LTR for outward arrows */}
-              <div className="absolute inset-x-0 bottom-12 flex justify-center lg:hidden px-6 gap-6" dir="ltr">
-                <button
-                  onClick={nextSlide}
-                  className="p-4 rounded-full bg-black/60 border border-white/10 text-white backdrop-blur-xl shadow-2xl active:scale-90"
-                >
-                  <ChevronLeft size={24} />
-                </button>
+              {/* Floating Mobile Controls overlay */}
+              <div className="absolute inset-x-0 bottom-8 flex justify-center lg:hidden px-6 gap-5" dir="ltr">
                 <button
                   onClick={prevSlide}
-                  className="p-4 rounded-full bg-black/60 border border-white/10 text-white backdrop-blur-xl shadow-2xl active:scale-90"
+                  aria-label="Previous"
+                  className="p-3.5 rounded-full bg-white/90 dark:bg-black/60 border border-stone-200 dark:border-white/10 text-stone-800 dark:text-white backdrop-blur-xl shadow-lg active:scale-90 cursor-pointer"
                 >
-                  <ChevronRight size={24} />
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  onClick={nextSlide}
+                  aria-label="Next"
+                  className="p-3.5 rounded-full bg-white/90 dark:bg-black/60 border border-stone-200 dark:border-white/10 text-stone-800 dark:text-white backdrop-blur-xl shadow-lg active:scale-90 cursor-pointer"
+                >
+                  <ChevronRight size={22} />
                 </button>
               </div>
             </div>
 
             {/* Dots / Indicators */}
-            <div className="flex justify-center lg:justify-start gap-2.5 mt-8 px-4 ltr:lg:justify-end rtl:lg:justify-end">
+            <div className="flex justify-center lg:justify-start gap-2 mt-6 px-4 ltr:lg:justify-end rtl:lg:justify-end">
               {images.map((_, i) => (
                 <button
                   key={i}
                   onClick={() => setIndex(i)}
-                  className={`h-1.5 rounded-full transition-all duration-500 ${index === i
-                      ? "w-10 bg-yellow-500"
-                      : "w-2 bg-white/10 hover:bg-white/30"
+                  aria-label={`Review ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${index === i
+                      ? "w-8 bg-amber-500 dark:bg-yellow-500"
+                      : "w-2 bg-stone-300 dark:bg-white/10 hover:bg-stone-400 dark:hover:bg-white/30"
                     }`}
                 />
               ))}

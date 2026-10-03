@@ -9,6 +9,7 @@ import '../globals.css';
 const cairo = Cairo({
   variable: '--font-cairo',
   subsets: ['latin', 'arabic'],
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
@@ -39,7 +40,10 @@ export default async function LocaleLayout(
   const messages = await getMessages();
 
   return (
-    <div className={`${cairo.variable} ${cairo.className} min-h-screen bg-black overflow-x-hidden`}>
+    <div 
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      className={`${cairo.variable} ${cairo.className} min-h-screen bg-[#faf8f5] dark:bg-black text-stone-900 dark:text-white overflow-x-hidden transition-colors duration-300 font-cairo`}
+    >
       <NextIntlClientProvider messages={messages}>
         <Navbar />
         {children}

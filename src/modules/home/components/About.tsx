@@ -11,10 +11,10 @@ export default function About() {
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   return (
-    <section className="py-24 relative overflow-hidden bg-black text-white">
+    <section className="py-24 relative overflow-hidden bg-[#f5f0e8]/50 dark:bg-black text-stone-900 dark:text-white transition-colors duration-300">
       {/* Background elegant lighting */}
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[30vh] h-[30vh] bg-yellow-600/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[30vh] h-[30vh] bg-cyan-600/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[30vh] h-[30vh] bg-amber-500/10 dark:bg-yellow-600/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[30vh] h-[30vh] bg-orange-400/10 dark:bg-cyan-600/10 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -27,16 +27,16 @@ export default function About() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="flex justify-center"
           >
-            <div className="relative w-full max-w-md aspect-square rounded-[2.5rem] p-1 bg-linear-to-tr from-yellow-600 via-yellow-400 to-transparent">
-              <div className="w-full h-full bg-zinc-950 rounded-[2.3rem] overflow-hidden relative flex items-center justify-center p-8">
-                {/* We use the logo as the main visual for the about section with dark elegant backdrop */}
+            <div className="relative w-full max-w-md aspect-square rounded-[2.5rem] p-1 bg-linear-to-tr from-amber-600 via-amber-400 to-yellow-300 dark:from-yellow-600 dark:via-yellow-400 dark:to-transparent shadow-xl">
+              <div className="w-full h-full bg-white dark:bg-zinc-950 rounded-[2.3rem] overflow-hidden relative flex items-center justify-center p-8 transition-colors duration-300">
+                {/* Logo backdrop */}
                 <Image
                   src="/images/logo.jpg"
                   alt={t("title")}
                   fill
-                  className="object-cover opacity-30 scale-125 blur-sm"
+                  className="object-cover opacity-15 dark:opacity-30 scale-125 blur-sm"
                 />
-                <div className="relative z-10 w-64 h-64 rounded-full overflow-hidden border-4 border-yellow-500/80 shadow-[0_0_50px_rgba(234,179,8,0.3)]">
+                <div className="relative z-10 w-64 h-64 rounded-full overflow-hidden border-4 border-amber-500/80 dark:border-yellow-500/80 shadow-[0_0_40px_rgba(217,119,6,0.25)] dark:shadow-[0_0_50px_rgba(234,179,8,0.3)]">
                   <Image
                     src="/images/logo.jpg"
                     alt={t("title")}
@@ -57,33 +57,33 @@ export default function About() {
             className="flex flex-col space-y-8"
           >
             <div>
-              <h2 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-linear-to-r from-white to-gray-400 mb-4 inline-block font-cairo">
+              <h2 className="text-4xl md:text-5xl font-extrabold text-stone-900 dark:text-white mb-4 inline-block font-cairo tracking-tight">
                 {t("title")}
               </h2>
-              <div className="w-20 h-1 bg-yellow-500 rounded-full" />
+              <div className="w-20 h-1.5 bg-amber-500 dark:bg-yellow-500 rounded-full" />
             </div>
 
-            <p className="text-xl md:text-2xl text-gray-300 leading-relaxed font-light">
+            <p className="text-lg md:text-2xl text-stone-700 dark:text-gray-300 leading-relaxed font-normal">
               {t("p1")}
             </p>
 
-            <p className="text-xl md:text-2xl text-yellow-100/80 leading-relaxed italic">
+            <p className="text-lg md:text-2xl text-amber-900/90 dark:text-yellow-100/90 leading-relaxed font-semibold italic bg-amber-500/10 dark:bg-yellow-500/10 p-5 rounded-2xl border-s-4 border-amber-500 dark:border-yellow-500">
               {t("p2")}
             </p>
 
             {/* Quick Stats/Features */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-6 border-t border-white/10">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-6 border-t border-stone-200 dark:border-white/10">
               <div className="flex flex-col gap-2">
-                <Clock className="text-yellow-500" size={32} />
-                <span className="font-semibold text-white">{t("stats.experience")}</span>
+                <Clock className="text-amber-600 dark:text-yellow-500" size={32} />
+                <span className="font-bold text-stone-800 dark:text-white">{t("stats.experience")}</span>
               </div>
               <div className="flex flex-col gap-2">
-                <Award className="text-cyan-400" size={32} />
-                <span className="font-semibold text-white">{t("stats.quality")}</span>
+                <Award className="text-amber-700 dark:text-cyan-400" size={32} />
+                <span className="font-bold text-stone-800 dark:text-white">{t("stats.quality")}</span>
               </div>
               <div className="flex flex-col gap-2">
-                <HeartHandshake className="text-rose-400" size={32} />
-                <span className="font-semibold text-white">{t("stats.handmade")}</span>
+                <HeartHandshake className="text-rose-600 dark:text-rose-400" size={32} />
+                <span className="font-bold text-stone-800 dark:text-white">{t("stats.handmade")}</span>
               </div>
             </div>
 

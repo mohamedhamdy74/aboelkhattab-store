@@ -18,8 +18,7 @@
       "incense": "Incense",
       "makhmaryat": "Makhmaryat",
       "dilka": "Dilka",
-      "mist": "Hair & Body Mist",
-      "bridal": "Bridal Preparations"
+      "mist": "Hair & Body Mist"
     },
     "about": {
       "title": "About Us",
@@ -37,43 +36,6 @@
       "viewAll": "View All Products",
       "addToCart": "Add to Cart",
       "currency": "EGP"
-    },
-    "bridal": {
-      "title": "Bridal Packages",
-      "subtitle": "Exclusive preparations for your special night by Om Abdulrahman Alkhattab",
-      "currency": "EGP",
-      "inquire": "Inquire via WhatsApp",
-      "groups": {
-        "g1": {
-          "title": "First Bridal Package",
-          "price": "6700",
-          "features": [
-            "6 types of Khomra in 1/4 kg bottles of your choice.",
-            "Half kg jar of imported premium Sandalwood incense.",
-            "Small jar of perfumed Mahlab Dilka of your choice.",
-            "Bridal Gift."
-          ]
-        },
-        "g2": {
-          "title": "Second Bridal Package",
-          "price": "8200",
-          "features": [
-            "6 types of Khomra in 1/4 kg bottles of your choice.",
-            "1 kg jar of imported premium Sandalwood incense.",
-            "Large jar of perfumed Mahlab Dilka of your choice.",
-            "Bridal Gift."
-          ]
-        },
-        "g3": {
-          "title": "Third Bridal Package",
-          "price": "13200",
-          "features": [
-            "Higher than the second package.",
-            "Can upgrade to 1/2 kg bottles instead of 1/4 kg.",
-            "Increase the amount of Incense, Khomra, and Dilka."
-          ]
-        }
-      }
     },
     "reviews": {
       "title": "Customer Reviews",

@@ -2,7 +2,6 @@ import Hero from "./components/Hero";
 import About from "./components/About";
 import FeaturedProducts from "./components/FeaturedProducts";
 import Categories from "./components/Categories";
-import Bridal from "./components/Bridal";
 import Reviews from "./components/Reviews";
 
 import { prisma } from "@/lib/prisma";
@@ -29,13 +28,13 @@ export default async function HomeModule() {
   ]);
 
   return (
-    <main className="min-h-dvh bg-black w-full overflow-hidden">
+    <main className="min-h-dvh bg-[#faf8f5] dark:bg-black w-full overflow-hidden transition-colors duration-300">
       <Hero />
       <About />
       <FeaturedProducts products={featuredProducts} />
       <Categories categories={categories} />
-      <Bridal />
       <Reviews />
     </main>
   );
 }
+

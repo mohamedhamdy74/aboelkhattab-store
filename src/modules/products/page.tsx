@@ -48,7 +48,7 @@ export default async function ProductsModule({ searchParams }: { searchParams: {
   const selectedCategory = categoryId ? categories.find(c => c.id === categoryId) : null;
 
   return (
-    <main className="min-h-dvh bg-zinc-950 py-24">
+    <main className="min-h-dvh bg-[#faf8f5] dark:bg-zinc-950 py-24 transition-colors duration-300">
       <div className="container mx-auto px-4">
         <ProductsClient 
           initialProducts={products} 

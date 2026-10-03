@@ -67,13 +67,13 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
   return (
     <div className="space-y-12">
       {/* Search and Filter Section */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-xl relative z-20">
+      <div className="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm transition-colors duration-300 relative z-20">
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
           
           <div className="relative w-full md:w-1/2">
-            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-zinc-500">
+            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-stone-400 dark:text-zinc-500">
               {isPending ? (
-                <Loader2 size={20} className="animate-spin text-yellow-500" />
+                <Loader2 size={20} className="animate-spin text-amber-600 dark:text-yellow-500" />
               ) : (
                 <Search size={20} />
               )}
@@ -83,22 +83,27 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
               placeholder={locale === "ar" ? "ابحث عن منتجات، عطور، بخور..." : "Search for products..."}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-2xl py-4 pl-12 pr-6 focus:outline-none focus:ring-2 focus:ring-yellow-500/50 transition-all"
+              className="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-zinc-500 rounded-2xl py-3.5 pl-12 pr-6 focus:outline-none focus:ring-2 focus:ring-amber-500/40 dark:focus:ring-yellow-500/50 transition-all text-sm font-medium"
             />
             {searchTerm && (
               <button 
                 onClick={() => setSearchTerm("")}
-                className="absolute inset-y-0 right-4 flex items-center text-zinc-500 hover:text-white transition-colors"
+                aria-label="Clear search"
+                className="absolute inset-y-0 right-4 flex items-center text-stone-400 hover:text-stone-700 dark:text-zinc-500 dark:hover:text-white transition-colors"
               >
                 <X size={16} />
               </button>
             )}
           </div>
 
-          <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-4 md:pb-0 scrollbar-hide">
+          <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
             <button
               onClick={() => handleCategoryChange()}
-              className={`px-6 py-3 rounded-full font-bold whitespace-nowrap transition-all duration-300 border cursor-pointer ${!initialCategoryId ? "bg-yellow-500 text-black border-yellow-500" : "bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-700"}`}
+              className={`px-5 py-2.5 rounded-full font-bold whitespace-nowrap transition-all duration-300 border text-sm cursor-pointer ${
+                !initialCategoryId 
+                  ? "bg-amber-500 text-black border-amber-500 dark:bg-yellow-500 dark:text-black dark:border-yellow-500 shadow-xs" 
+                  : "bg-stone-100 text-stone-700 border-stone-200 hover:border-amber-400 dark:bg-zinc-950 dark:text-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-700"
+              }`}
             >
               {locale === "ar" ? "الكل" : "All"}
             </button>
@@ -106,7 +111,11 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
               <button
                 key={cat.id}
                 onClick={() => handleCategoryChange(cat.id)}
-                className={`px-6 py-3 rounded-full font-bold whitespace-nowrap transition-all duration-300 border cursor-pointer ${initialCategoryId === cat.id ? "bg-yellow-500 text-black border-yellow-500" : "bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-700"}`}
+                className={`px-5 py-2.5 rounded-full font-bold whitespace-nowrap transition-all duration-300 border text-sm cursor-pointer ${
+                  initialCategoryId === cat.id 
+                    ? "bg-amber-500 text-black border-amber-500 dark:bg-yellow-500 dark:text-black dark:border-yellow-500 shadow-xs" 
+                    : "bg-stone-100 text-stone-700 border-stone-200 hover:border-amber-400 dark:bg-zinc-950 dark:text-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-700"
+                }`}
               >
                 {locale === "ar" ? cat.nameAr : cat.nameEn}
               </button>
@@ -121,19 +130,19 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative rounded-4xl overflow-hidden bg-zinc-900 border border-zinc-800 flex flex-col md:flex-row items-stretch"
+          className="relative rounded-3xl overflow-hidden bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 flex flex-col md:flex-row items-stretch shadow-sm transition-colors duration-300"
         >
           {selectedCategory.image && (
             <div className="relative w-full md:w-1/3 aspect-4/3 md:aspect-auto">
               <Image src={selectedCategory.image} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" alt="Category" />
-              <div className="absolute inset-0 bg-linear-to-r from-zinc-900 via-transparent to-transparent md:bg-linear-to-l" />
+              <div className="absolute inset-0 bg-linear-to-r from-white dark:from-zinc-900 via-transparent to-transparent md:bg-linear-to-l opacity-90" />
             </div>
           )}
           <div className="p-8 md:p-12 flex-1 flex flex-col justify-center">
-            <h2 className="text-3xl md:text-5xl font-black text-white mb-4">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-stone-900 dark:text-white mb-3 font-cairo">
               {locale === "ar" ? selectedCategory.nameAr : selectedCategory.nameEn}
             </h2>
-            <p className="text-lg text-zinc-400 leading-relaxed font-medium">
+            <p className="text-base md:text-lg text-stone-600 dark:text-zinc-400 leading-relaxed font-medium">
               {locale === "ar" ? ((selectedCategory as any).descriptionAr || "لا يوجد وصف متاح") : ((selectedCategory as any).descriptionEn || "No description available")}
             </p>
           </div>
@@ -142,17 +151,17 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
 
       {/* Products Grid */}
       <div className="relative">
-        {/* Loading overlay - shows during transition without blocking UI */}
+        {/* Loading overlay */}
         {isPending && (
-          <div className="absolute inset-0 bg-zinc-950/40 backdrop-blur-[1px] z-10 rounded-2xl flex items-center justify-center pointer-events-none">
-            <Loader2 size={32} className="animate-spin text-yellow-500" />
+          <div className="absolute inset-0 bg-[#faf8f5]/40 dark:bg-zinc-950/40 backdrop-blur-[1px] z-10 rounded-2xl flex items-center justify-center pointer-events-none">
+            <Loader2 size={32} className="animate-spin text-amber-600 dark:text-yellow-500" />
           </div>
         )}
 
         {initialProducts.length === 0 && (
-          <div className="w-full py-24 flex flex-col items-center justify-center text-zinc-500">
+          <div className="w-full py-24 flex flex-col items-center justify-center text-stone-400 dark:text-zinc-500">
             <Search size={48} className="mb-4 opacity-50" />
-            <h3 className="text-xl font-bold">{locale === 'ar' ? 'لم يتم العثور على منتجات' : 'No products found'}</h3>
+            <h3 className="text-xl font-bold font-cairo">{locale === 'ar' ? 'لم يتم العثور على منتجات' : 'No products found'}</h3>
           </div>
         )}
 
@@ -172,7 +181,7 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
           {currentPage > 1 && (
             <Link 
               href={getPageHref(currentPage - 1) as any}
-              className="flex items-center justify-center min-w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:border-yellow-500/50 hover:text-yellow-500 transition-all font-bold group"
+              className="flex items-center justify-center min-w-11 h-11 rounded-xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-stone-800 dark:text-white hover:border-amber-500/60 dark:hover:border-yellow-500/50 hover:text-amber-600 dark:hover:text-yellow-500 transition-all font-bold group shadow-xs"
             >
               <ChevronLeft size={20} />
             </Link>
@@ -184,10 +193,10 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
               <Link
                 key={p}
                 href={getPageHref(p) as any}
-                className={`flex items-center justify-center min-w-12 h-12 rounded-xl border font-bold transition-all ${
+                className={`flex items-center justify-center min-w-11 h-11 rounded-xl border font-bold transition-all ${
                   p === currentPage
-                    ? "bg-yellow-500 text-black border-yellow-500 shadow-lg shadow-yellow-500/20"
-                    : "bg-zinc-900 text-zinc-400 border-zinc-800 hover:border-zinc-600 hover:text-white"
+                    ? "bg-amber-500 text-black border-amber-500 dark:bg-yellow-500 dark:text-black dark:border-yellow-500 shadow-sm"
+                    : "bg-white dark:bg-zinc-900 text-stone-600 dark:text-zinc-400 border-stone-200 dark:border-zinc-800 hover:border-amber-400 dark:hover:border-zinc-600 hover:text-stone-900 dark:hover:text-white"
                 }`}
               >
                 {p}
@@ -199,7 +208,7 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
           {currentPage < totalPages && (
             <Link 
               href={getPageHref(currentPage + 1) as any}
-              className="flex items-center justify-center min-w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:border-yellow-500/50 hover:text-yellow-500 transition-all font-bold group"
+              className="flex items-center justify-center min-w-11 h-11 rounded-xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-stone-800 dark:text-white hover:border-amber-500/60 dark:hover:border-yellow-500/50 hover:text-amber-600 dark:hover:text-yellow-500 transition-all font-bold group shadow-xs"
             >
               <ChevronRight size={20} />
             </Link>
@@ -210,41 +219,41 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
   );
 }
 
-// Memoized product card - prevents unnecessary re-renders
+// Memoized product card
 const ProductCard = memo(function ProductCard({ product, locale }: { product: ProductWithDetails; locale: string }) {
   const defaultVariant = product.variants.find(v => v.isDefault) || product.variants[0];
   
   return (
     <Link key={product.id} href={`/products/${product.id}` as any}>
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden group hover:border-yellow-500/30 transition-colors shadow-lg flex flex-col cursor-pointer h-full"
+        className="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-3xl overflow-hidden group hover:border-amber-500/50 dark:hover:border-yellow-500/30 transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col cursor-pointer h-full hover:-translate-y-1.5"
       >
-        <div className="relative aspect-square overflow-hidden bg-zinc-950">
+        <div className="relative aspect-square overflow-hidden bg-stone-100 dark:bg-zinc-950">
           <Image 
             src={product.image || "/images/img1.jpg"} 
             alt={locale === "ar" ? product.nameAr : product.nameEn} 
             fill 
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-            className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"
+            className="object-cover group-hover:scale-108 transition-transform duration-700 opacity-95 group-hover:opacity-100"
           />
           <div className="absolute top-4 left-4 z-20">
-            <span className="px-3 py-1 bg-black/60 backdrop-blur-md text-yellow-500 text-xs font-bold rounded-full border border-yellow-500/20">
+            <span className="px-3 py-1 bg-[#faf8f5]/90 dark:bg-black/70 backdrop-blur-md text-amber-700 dark:text-yellow-400 text-xs font-black uppercase rounded-full border border-amber-500/20 dark:border-yellow-500/20 shadow-xs">
               {locale === "ar" ? product.category.nameAr : product.category.nameEn}
             </span>
           </div>
         </div>
 
-        <div className="p-6 flex-1 flex flex-col">
-          <h3 className="text-lg font-bold text-white mb-2 line-clamp-1">
+        <div className="p-5 flex-1 flex flex-col">
+          <h3 className="text-base font-bold text-stone-900 dark:text-white mb-2 line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-yellow-400 transition-colors font-cairo">
             {locale === "ar" ? product.nameAr : product.nameEn}
           </h3>
           {defaultVariant?.price && (
-            <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-4">
-              <span className="text-xl font-bold text-yellow-500">
-                {defaultVariant.price} <span className="text-sm font-medium text-zinc-500">EGP</span>
+            <div className="flex items-center justify-between mt-auto border-t border-stone-100 dark:border-white/5 pt-4">
+              <span className="text-xl font-black text-amber-600 dark:text-yellow-500 font-cairo">
+                {defaultVariant.price} <span className="text-xs font-bold text-stone-500 dark:text-zinc-500">EGP</span>
               </span>
               <AddToCartButton 
                 product={product} 
@@ -280,7 +289,8 @@ function AddToCartButton({ product, variant, locale }: { product: any, variant: 
           quantity: 1
         });
       }}
-      className="w-10 h-10 rounded-full bg-zinc-800 hover:bg-yellow-500 flex items-center justify-center text-white hover:text-black transition-colors"
+      aria-label="Add to cart"
+      className="w-10 h-10 rounded-full bg-stone-100 dark:bg-zinc-800 hover:bg-amber-500 dark:hover:bg-yellow-500 flex items-center justify-center text-stone-800 dark:text-white hover:text-black dark:hover:text-black transition-colors duration-200 border border-stone-200 dark:border-white/5 shadow-xs cursor-pointer active:scale-90"
     >
       <ShoppingBag size={18} />
     </button>
