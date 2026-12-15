@@ -5,30 +5,8 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "../../../i18n/routing";
 import { useState, useEffect } from "react";
-
-export const HERO_SLIDES = [
-  "/images/slide1.jpg",
-  "/images/slide2.jpg",
-  "/images/slide3.jpg",
-  "/images/slide4.jpg",
-  "/images/slide5.jpg",
-  "/images/slide8.jpg",
-  "/images/slide9.jpg",
-  "/images/slide10.jpg",
-  "/images/slide11.jpg",
-  "/images/slide12.jpg",
-  "/images/slide13.jpg",
-  "/images/slide14.jpg",
-  "/images/slide15.jpg",
-  "/images/slide16.jpg",
-  "/images/slide17.jpg",
-  "/images/slide18.jpg",
-  "/images/slide19.jpg",
-  "/images/slide20.jpg",
-  "/images/slide21.jpg",
-  "/images/slide22.jpg",
-  "/images/slide23.jpg",
-] as const;
+import { WHATSAPP_NUMBER } from "@/lib/checkout";
+import { HERO_SLIDES } from "@/lib/heroSlides";
 
 export default function Hero({
   initialSlides,
@@ -182,7 +160,7 @@ export default function Hero({
         >
           {/* Contact Us - WhatsApp */}
           <a
-            href="https://wa.me/201156732953"
+            href={`https://wa.me/${WHATSAPP_NUMBER}`}
             target="_blank"
             rel="noopener noreferrer"
             className="group relative px-9 py-4.5 font-black text-stone-950 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 rounded-full overflow-hidden shadow-[0_0_35px_rgba(217,119,6,0.4)] hover:shadow-[0_0_55px_rgba(217,119,6,0.6)] transition-all duration-300 scale-100 hover:scale-105 active:scale-95 text-center min-w-[210px] cursor-pointer"

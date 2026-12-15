@@ -3,17 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { OrderStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/utils/supabase/server";
-
-async function assertAdmin() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user || user.user_metadata?.role !== "admin") {
-    throw new Error("غير مصرح لك بتنفيذ هذا الإجراء");
-  }
-}
+import { assertAdmin } from "@/lib/auth";
 
 export async function updateOrderStatus(orderId: string, status: OrderStatus) {
   await assertAdmin();

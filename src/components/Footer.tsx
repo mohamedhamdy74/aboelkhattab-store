@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { MapPin, Clock, Phone, AlertTriangle, Truck } from "lucide-react";
 import Image from "next/image";
+import { WHATSAPP_NUMBER } from "@/lib/checkout";
 
 export default function Footer() {
   const t = useTranslations("home.footer");
@@ -24,28 +25,28 @@ export default function Footer() {
 
             {/* Social Links */}
             <div className="flex items-center gap-4">
-              <a 
-                href="https://www.facebook.com/profile.php?id=100054711702647&mibextid=LQQJ4d" 
-                target="_blank" 
+              <a
+                href="https://www.facebook.com/profile.php?id=100054711702647&mibextid=LQQJ4d"
+                target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
                 className="w-12 h-12 rounded-full bg-white dark:bg-white/5 border border-stone-300/80 dark:border-white/10 flex items-center justify-center text-stone-800 dark:text-white hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300 shadow-xs"
               >
                 {/* Facebook SVG */}
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                 </svg>
               </a>
-              <a 
-                href="https://wa.me/201156732953" 
-                target="_blank" 
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
                 rel="noreferrer"
                 aria-label="WhatsApp"
                 className="w-12 h-12 rounded-full bg-white dark:bg-white/5 border border-stone-300/80 dark:border-white/10 flex items-center justify-center text-stone-800 dark:text-white hover:bg-green-600 hover:text-white hover:border-green-600 transition-all duration-300 shadow-xs"
               >
                 {/* WhatsApp SVG */}
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                 </svg>
               </a>
             </div>

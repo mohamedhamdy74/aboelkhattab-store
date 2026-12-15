@@ -1,4 +1,5 @@
-export const WHATSAPP_NUMBER = "201156732953";
+export const WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201156732953";
 
 export interface CheckoutOrderItem {
   productId: string;

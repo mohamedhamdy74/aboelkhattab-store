@@ -3,15 +3,18 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
+import { assertAdmin } from "@/lib/auth";
 
 // ─── حذف منتج ────────────────────────────────────
 export async function deleteProduct(id: string) {
+  await assertAdmin();
   await prisma.product.delete({ where: { id } });
   revalidatePath("/admin/products");
 }
 
 // ─── تبديل حالة التفعيل للمنتج ─────────────────────
 export async function toggleProductStatus(id: string, isActive: boolean) {
+  await assertAdmin();
   await prisma.product.update({
     where: { id },
     data: { isActive },
@@ -21,6 +24,7 @@ export async function toggleProductStatus(id: string, isActive: boolean) {
 
 // ─── تبديل حالة "مميز" للمنتج ─────────────────────
 export async function toggleProductFeatured(id: string, isFeatured: boolean) {
+  await assertAdmin();
   await prisma.product.update({
     where: { id },
     data: { isFeatured },
@@ -48,6 +52,7 @@ export async function createProductInDB(data: {
     isDefault: boolean;
   }>;
 }) {
+  await assertAdmin();
   const newProduct = await prisma.product.create({
     data: {
       nameAr: data.nameAr,

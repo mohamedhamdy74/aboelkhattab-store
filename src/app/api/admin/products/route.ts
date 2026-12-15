@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
 import { createProductInDB } from "@/app/admin/products/actions";
+import { getAdminUser } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
+    const admin = await getAdminUser();
+    if (!admin) {
+      return NextResponse.json({ error: "غير مصرح لك" }, { status: 401 });
+    }
+
     const formData = await req.formData();
 
     const imageFile = formData.get("image") as File | null;

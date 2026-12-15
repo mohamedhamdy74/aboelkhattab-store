@@ -4,9 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
+import { assertAdmin } from "@/lib/auth";
 
 // ─── إنشاء قسم جديد ───────────────────────────────
 export async function createCategory(formData: FormData) {
+  await assertAdmin();
   const nameAr        = formData.get("nameAr") as string;
   const nameEn        = formData.get("nameEn") as string;
   const descriptionAr = formData.get("descriptionAr") as string || null;
@@ -30,6 +32,7 @@ export async function createCategory(formData: FormData) {
 
 // ─── تحديث قسم موجود ─────────────────────────────
 export async function updateCategory(id: string, formData: FormData) {
+  await assertAdmin();
   const nameAr        = formData.get("nameAr") as string;
   const nameEn        = formData.get("nameEn") as string;
   const descriptionAr = formData.get("descriptionAr") as string || null;
@@ -58,12 +61,14 @@ export async function updateCategory(id: string, formData: FormData) {
 
 // ─── حذف قسم ─────────────────────────────────────
 export async function deleteCategory(id: string) {
+  await assertAdmin();
   await prisma.category.delete({ where: { id } });
   revalidatePath("/admin/categories");
 }
 
 // ─── تبديل حالة التفعيل ───────────────────────────
 export async function toggleCategoryStatus(id: string, isActive: boolean) {
+  await assertAdmin();
   await prisma.category.update({
     where: { id },
     data: { isActive },

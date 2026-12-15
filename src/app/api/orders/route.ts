@@ -16,6 +16,36 @@ interface OrderRequestBody {
   items?: OrderRequestItem[];
 }
 
+const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
+const RATE_LIMIT_MAX_REQUESTS = 10;
+const ipOrderTimestamps = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+
+  // Periodic cleanup to keep memory bounded
+  if (ipOrderTimestamps.size > 500) {
+    for (const [key, stamps] of ipOrderTimestamps.entries()) {
+      const recent = stamps.filter((ts) => ts > windowStart);
+      if (recent.length === 0) ipOrderTimestamps.delete(key);
+      else ipOrderTimestamps.set(key, recent);
+    }
+  }
+
+  const recent = (ipOrderTimestamps.get(ip) || []).filter(
+    (ts) => ts > windowStart
+  );
+  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+    ipOrderTimestamps.set(ip, recent);
+    return true;
+  }
+
+  recent.push(now);
+  ipOrderTimestamps.set(ip, recent);
+  return false;
+}
+
 function generateOrderNumber(): string {
   const now = new Date();
   const yy = String(now.getFullYear()).slice(-2);
@@ -27,13 +57,22 @@ function generateOrderNumber(): string {
 
 export async function POST(req: Request) {
   try {
+    const forwardedFor = req.headers.get("x-forwarded-for") || "";
+    const clientIp = forwardedFor.split(",")[0]?.trim() || "unknown";
+    if (isRateLimited(clientIp)) {
+      return NextResponse.json(
+        { error: "تم إرسال عدة طلبات في وقت قصير، يرجى المحاولة بعد دقائق" },
+        { status: 429 }
+      );
+    }
+
     const body = (await req.json()) as OrderRequestBody;
 
-    const customerName = body.customerName?.trim() || "";
-    const customerPhone = body.customerPhone?.trim() || "";
-    const customerAddress = body.customerAddress?.trim() || "";
-    const notes = body.notes?.trim() || null;
-    const rawItems = Array.isArray(body.items) ? body.items : [];
+    const customerName = body.customerName?.trim().slice(0, 120) || "";
+    const customerPhone = body.customerPhone?.trim().slice(0, 30) || "";
+    const customerAddress = body.customerAddress?.trim().slice(0, 400) || "";
+    const notes = body.notes?.trim().slice(0, 500) || null;
+    const rawItems = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
 
     if (!customerName || !customerPhone || !customerAddress) {
       return NextResponse.json(
@@ -73,14 +112,14 @@ export async function POST(req: Request) {
 
     for (const reqItem of rawItems) {
       const variant = variantMap.get(reqItem.variantId);
-      if (!variant || !variant.product) {
+      if (!variant || !variant.product || !variant.product.isActive) {
         return NextResponse.json(
           { error: "أحد المنتجات المطلوبة غير متاح حالياً" },
           { status: 400 }
         );
       }
 
-      const quantity = Math.max(1, Math.floor(Number(reqItem.quantity) || 1));
+      const quantity = Math.min(99, Math.max(1, Math.floor(Number(reqItem.quantity) || 1)));
       const unitPrice = variant.price;
       const totalPrice = unitPrice * quantity;
       totalAmount += totalPrice;

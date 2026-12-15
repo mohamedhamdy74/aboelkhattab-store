@@ -1,4 +1,5 @@
-import Hero, { HERO_SLIDES } from "./components/Hero";
+import Hero from "./components/Hero";
+import { HERO_SLIDES } from "@/lib/heroSlides";
 import About from "./components/About";
 import FeaturedProducts from "./components/FeaturedProducts";
 import Categories from "./components/Categories";
