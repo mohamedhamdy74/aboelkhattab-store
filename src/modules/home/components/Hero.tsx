@@ -6,52 +6,123 @@ import Image from "next/image";
 import { Link } from "../../../i18n/routing";
 import { useState, useEffect } from "react";
 
-export default function Hero() {
-  const t = useTranslations("home");
-  const [currentSlide, setCurrentSlide] = useState(0);
+export const HERO_SLIDES = [
+  "/images/slide1.jpg",
+  "/images/slide2.jpg",
+  "/images/slide3.jpg",
+  "/images/slide4.jpg",
+  "/images/slide5.jpg",
+  "/images/slide8.jpg",
+  "/images/slide9.jpg",
+  "/images/slide10.jpg",
+  "/images/slide11.jpg",
+  "/images/slide12.jpg",
+  "/images/slide13.jpg",
+  "/images/slide14.jpg",
+  "/images/slide15.jpg",
+  "/images/slide16.jpg",
+  "/images/slide17.jpg",
+  "/images/slide18.jpg",
+  "/images/slide19.jpg",
+  "/images/slide20.jpg",
+  "/images/slide21.jpg",
+  "/images/slide22.jpg",
+  "/images/slide23.jpg",
+] as const;
 
-  const slides = [
-    "/images/slide1.jpg",
-    "/images/slide2.jpg",
-    "/images/slide3.jpg",
-    "/images/slide4.jpg",
-    "/images/slide5.jpg",
-    "/images/slide8.jpg",
-    "/images/slide9.jpg",
-  ];
+export default function Hero({
+  initialSlides,
+}: {
+  initialSlides?: string[];
+}) {
+  const t = useTranslations("home");
+  const slides =
+    initialSlides && initialSlides.length > 0 ? initialSlides : [...HERO_SLIDES];
+
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  const nextSlide = (currentSlide + 1) % slides.length;
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
+    setMounted(true);
+
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const startTimer = () => {
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        setCurrentSlide((prev) => (prev + 1) % slides.length);
+      }, 5000);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      } else {
+        startTimer();
+      }
+    };
+
+    startTimer();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      if (timer) clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [slides.length]);
 
   return (
     <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#faf8f5] dark:bg-black text-stone-900 dark:text-white transition-colors duration-300">
       {/* Background Slider */}
       <div className="absolute inset-0 z-0">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="sync">
           <motion.div
-            key={currentSlide}
-            initial={{ opacity: 0, scale: 1.08 }}
+            key={slides[currentSlide]}
+            initial={{ opacity: 0, scale: 1.05 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: "easeInOut" }}
+            transition={{ duration: 1.1, ease: "easeInOut" }}
             className="absolute inset-0"
           >
             <Image
               src={slides[currentSlide]}
-              alt="Background"
+              alt="Abu Alkhattab Perfumes"
               fill
               sizes="100vw"
-              className="object-cover opacity-90 dark:opacity-65 transition-opacity duration-700"
+              quality={75}
+              className="object-cover object-center opacity-90 dark:opacity-65"
               priority={currentSlide === 0}
+              fetchPriority={currentSlide === 0 ? "high" : "auto"}
             />
-            {/* Overlay Gradient: subtle cinematic contrast directly on photo */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-[#faf8f5] dark:from-black/80 dark:via-black/40 dark:to-black transition-colors duration-300" />
           </motion.div>
         </AnimatePresence>
+
+        {/* Preload ONLY the next upcoming slide after hydration for instant, zero-lag transitions */}
+        {mounted && slides.length > 1 && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 opacity-0 pointer-events-none -z-10"
+          >
+            <Image
+              key={`preload-${slides[nextSlide]}`}
+              src={slides[nextSlide]}
+              alt=""
+              fill
+              sizes="100vw"
+              quality={75}
+              loading="eager"
+              className="object-cover object-center"
+            />
+          </div>
+        )}
+
+        {/* Overlay Gradient: subtle cinematic contrast directly on photo */}
+        <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-black/50 via-black/25 to-[#faf8f5] dark:from-black/80 dark:via-black/40 dark:to-black transition-colors duration-300" />
       </div>
 
       {/* Decorative Warm Blurs */}

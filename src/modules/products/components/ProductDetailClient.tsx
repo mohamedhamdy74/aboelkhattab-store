@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { Category, Product, ProductVariant } from "@prisma/client";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { Link } from "../../../i18n/routing";
 import { useCart } from "@/store/useCart";
+import { useCustomer } from "@/store/useCustomer";
+import {
+  submitOrderAndOpenWhatsApp,
+  CheckoutCustomerData,
+  PlaceOrderResult,
+} from "@/lib/checkout";
+import CustomerOrderFields from "@/components/CustomerOrderFields";
 import {
   ShoppingBag,
   ArrowRight,
@@ -14,23 +21,19 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
+  CheckCircle2,
   X,
-  Phone,
-  User,
-  MapPin,
   MessageCircle,
   Package,
   Truck,
   Shield,
+  Loader2,
 } from "lucide-react";
 
 type ProductWithDetails = Product & {
   category: Category;
   variants: ProductVariant[];
 };
-
-// WhatsApp number - change this to your real number
-const WHATSAPP_NUMBER = "201156732953";
 
 export default function ProductDetailClient({
   product,
@@ -49,42 +52,82 @@ export default function ProductDetailClient({
   // All images: main + gallery
   const allImages = [product.image, ...product.images].filter(Boolean);
 
-  // Order form state
-  const [formData, setFormData] = useState({
+  // Customer saved profile & order form state
+  const { profile, setProfile, setLastOrderNumber } = useCustomer();
+  const [formData, setFormData] = useState<CheckoutCustomerData>({
     name: "",
     phone: "",
     address: "",
     notes: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmedOrder, setConfirmedOrder] = useState<PlaceOrderResult | null>(null);
 
-  const handleOrderSubmit = () => {
-    const productName = isAr ? product.nameAr : product.nameEn;
-    const variantSize = isAr ? selectedVariant.sizeAr : selectedVariant.sizeEn;
+  const hasSavedProfile = Boolean(
+    profile.name.trim() && profile.phone.trim() && profile.address.trim()
+  );
 
-    const message = isAr
-      ? `🛒 *طلب جديد من متجر أبو الخطاب*\n\n` +
-      `📦 *المنتج:* ${productName}\n` +
-      `📏 *الحجم:* ${variantSize}\n` +
-      `💰 *السعر:* ${selectedVariant.price} جنيه\n` +
-      `🚚 *ملاحظة:* سيتم إضافة تكلفة الشحن\n\n` +
-      `👤 *الاسم:* ${formData.name}\n` +
-      `📱 *الهاتف:* ${formData.phone}\n` +
-      `📍 *العنوان:* ${formData.address}\n` +
-      (formData.notes ? `📝 *ملاحظات:* ${formData.notes}\n` : "")
-      : `🛒 *New Order from Abu Alkhattab Store*\n\n` +
-      `📦 *Product:* ${productName}\n` +
-      `📏 *Size:* ${variantSize}\n` +
-      `💰 *Price:* ${selectedVariant.price} EGP\n` +
-      `🚚 *Note:* Shipping cost will be added\n\n` +
-      `👤 *Name:* ${formData.name}\n` +
-      `📱 *Phone:* ${formData.phone}\n` +
-      `📍 *Address:* ${formData.address}\n` +
-      (formData.notes ? `📝 *Notes:* ${formData.notes}\n` : "");
+  // Hydrate form fields from saved customer profile automatically
+  useEffect(() => {
+    setFormData((prev) => ({
+      name: prev.name || profile.name || "",
+      phone: prev.phone || profile.phone || "",
+      address: prev.address || profile.address || "",
+      notes: prev.notes || "",
+    }));
+  }, [profile.name, profile.phone, profile.address]);
 
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
-    window.open(whatsappUrl, "_blank");
+  const handleCloseModal = () => {
     setShowOrderForm(false);
+    setConfirmedOrder(null);
+    setSubmitError(null);
+  };
+
+  const handleOrderSubmit = async () => {
+    if (!isFormValid || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    // Save customer data locally so they don't re-enter it next time
+    setProfile({
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      address: formData.address.trim(),
+    });
+
+    try {
+      const result = await submitOrderAndOpenWhatsApp({
+        items: [
+          {
+            productId: product.id,
+            variantId: selectedVariant.id,
+            nameAr: product.nameAr,
+            nameEn: product.nameEn,
+            sizeAr: selectedVariant.sizeAr,
+            sizeEn: selectedVariant.sizeEn,
+            price: selectedVariant.price,
+            quantity: 1,
+          },
+        ],
+        customer: formData,
+        isAr,
+      });
+
+      setLastOrderNumber(result.orderNumber);
+      setConfirmedOrder(result);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : isAr
+            ? "حدث خطأ أثناء تسجيل الطلب، حاول مرة أخرى"
+            : "Something went wrong while placing your order"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const isFormValid =
@@ -367,7 +410,7 @@ export default function ProductDetailClient({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-            onClick={() => setShowOrderForm(false)}
+            onClick={handleCloseModal}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.9, y: 30 }}
@@ -380,10 +423,16 @@ export default function ProductDetailClient({
               {/* Modal Header */}
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-black text-stone-900 dark:text-white font-cairo">
-                  {isAr ? "تأكيد الطلب" : "Confirm Order"}
+                  {confirmedOrder
+                    ? isAr
+                      ? "تم تسجيل طلبك بنجاح"
+                      : "Order Confirmed"
+                    : isAr
+                      ? "تأكيد الطلب"
+                      : "Confirm Order"}
                 </h2>
                 <button
-                  onClick={() => setShowOrderForm(false)}
+                  onClick={handleCloseModal}
                   aria-label="Close"
                   className="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 flex items-center justify-center text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer"
                 >
@@ -391,148 +440,129 @@ export default function ProductDetailClient({
                 </button>
               </div>
 
-              {/* Order Summary */}
-              <div className="bg-stone-50 dark:bg-zinc-950 rounded-2xl p-4 mb-6 flex items-center gap-4 border border-stone-200 dark:border-zinc-800">
-                <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-stone-100 dark:bg-zinc-900">
-                  <Image
-                    src={product.image}
-                    alt=""
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-stone-900 dark:text-white font-bold truncate font-cairo">
-                    {isAr ? product.nameAr : product.nameEn}
-                  </h4>
-                  <p className="text-stone-500 dark:text-zinc-500 text-sm">
-                    {isAr ? selectedVariant.sizeAr : selectedVariant.sizeEn}
+              {confirmedOrder ? (
+                <div className="text-center space-y-5 py-2">
+                  <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                    <CheckCircle2 size={36} />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm text-stone-500 dark:text-zinc-400 font-medium">
+                      {isAr ? "رقم الطلب المميز الخاص بك" : "Your Unique Order Number"}
+                    </p>
+                    <p
+                      dir="ltr"
+                      className="text-2xl font-black tracking-wider text-amber-600 dark:text-yellow-400 font-mono bg-amber-500/10 border border-amber-500/20 rounded-2xl py-3 px-4 inline-block"
+                    >
+                      {confirmedOrder.orderNumber}
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold border border-amber-500/20">
+                    {isAr ? "حالة الطلب: تم الطلب" : "Status: Ordered"}
+                  </div>
+                  <p className="text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+                    {isAr
+                      ? "تم حفظ طلبك وبياناتك بنجاح وفتح محادثة الواتساب. إذا لم يفتح واتساب تلقائياً يمكنك الضغط بالأسفل."
+                      : "Your order and details are saved and WhatsApp was opened. If it didn't open automatically, click below."}
                   </p>
+                  <div className="flex flex-col gap-3 pt-2">
+                    <a
+                      href={confirmedOrder.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-3.5 rounded-2xl font-black text-base flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white shadow-lg shadow-green-600/20 transition-all font-cairo"
+                    >
+                      <MessageCircle size={20} />
+                      {isAr ? "فتح محادثة واتساب" : "Open WhatsApp Chat"}
+                    </a>
+                    <button
+                      onClick={handleCloseModal}
+                      className="w-full py-3 rounded-2xl font-bold text-sm bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-stone-700 dark:text-zinc-200 transition-colors cursor-pointer"
+                    >
+                      {isAr ? "إغلاق" : "Close"}
+                    </button>
+                  </div>
                 </div>
-                <div className="text-amber-600 dark:text-yellow-500 font-black text-lg shrink-0 font-cairo">
-                  {selectedVariant.price}{" "}
-                  <span className="text-xs font-bold text-stone-500 dark:text-zinc-500">
-                    {isAr ? "جنيه" : "EGP"}
-                  </span>
-                </div>
-              </div>
+              ) : (
+                <>
+                  {/* Order Summary */}
+                  <div className="bg-stone-50 dark:bg-zinc-950 rounded-2xl p-4 mb-6 flex items-center gap-4 border border-stone-200 dark:border-zinc-800">
+                    <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-stone-100 dark:bg-zinc-900">
+                      <Image
+                        src={product.image}
+                        alt=""
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-stone-900 dark:text-white font-bold truncate font-cairo">
+                        {isAr ? product.nameAr : product.nameEn}
+                      </h4>
+                      <p className="text-stone-500 dark:text-zinc-500 text-sm">
+                        {isAr ? selectedVariant.sizeAr : selectedVariant.sizeEn}
+                      </p>
+                    </div>
+                    <div className="text-amber-600 dark:text-yellow-500 font-black text-lg shrink-0 font-cairo">
+                      {selectedVariant.price}{" "}
+                      <span className="text-xs font-bold text-stone-500 dark:text-zinc-500">
+                        {isAr ? "جنيه" : "EGP"}
+                      </span>
+                    </div>
+                  </div>
 
-              {/* Shipping Note */}
-              <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 mb-6 flex items-start gap-3">
-                <Truck size={20} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-0.5" />
-                <p className="text-sm text-amber-800 dark:text-yellow-500/90 font-medium">
-                  {isAr
-                    ? "هذا السعر للمنتج فقط وسيتم إضافة تكلفة الشحن حسب المنطقة"
-                    : "This is the product price only. Shipping cost will be added based on your location."}
-                </p>
-              </div>
+                  {/* Shipping Note */}
+                  <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 mb-6 flex items-start gap-3">
+                    <Truck size={20} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-0.5" />
+                    <p className="text-sm text-amber-800 dark:text-yellow-500/90 font-medium">
+                      {isAr
+                        ? "هذا السعر للمنتج فقط وسيتم إضافة تكلفة الشحن حسب المنطقة"
+                        : "This is the product price only. Shipping cost will be added based on your location."}
+                    </p>
+                  </div>
 
-              {/* Form Fields */}
-              <div className="space-y-4 mb-8">
-                {/* Name */}
-                <div>
-                  <label className="block text-sm font-bold text-stone-700 dark:text-zinc-400 mb-2">
-                    <User size={14} className="inline mr-1 ml-1" />
-                    {isAr ? "الاسم بالكامل" : "Full Name"} *
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, name: e.target.value }))
-                    }
-                    placeholder={isAr ? "اكتب اسمك هنا..." : "Enter your name..."}
-                    className="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 text-stone-900 dark:text-white rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-amber-500/40 dark:focus:ring-yellow-500/50 transition-all placeholder:text-stone-400 dark:placeholder:text-zinc-600 text-sm font-medium"
-                  />
-                </div>
+                  {/* Form Fields */}
+                  <div className="mb-6">
+                    <CustomerOrderFields
+                      formData={formData}
+                      onChange={setFormData}
+                      hasSavedProfile={hasSavedProfile}
+                      isAr={isAr}
+                    />
+                  </div>
 
-                {/* Phone */}
-                <div>
-                  <label className="block text-sm font-bold text-stone-700 dark:text-zinc-400 mb-2">
-                    <Phone size={14} className="inline mr-1 ml-1" />
-                    {isAr ? "رقم الهاتف" : "Phone Number"} *
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        phone: e.target.value,
-                      }))
-                    }
-                    placeholder={isAr ? "01XXXXXXXXX" : "01XXXXXXXXX"}
-                    className="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 text-stone-900 dark:text-white rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-amber-500/40 dark:focus:ring-yellow-500/50 transition-all placeholder:text-stone-400 dark:placeholder:text-zinc-600 text-sm font-medium"
-                    dir="ltr"
-                  />
-                </div>
+                  {submitError && (
+                    <div className="mb-4 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400">
+                      {submitError}
+                    </div>
+                  )}
 
-                {/* Address */}
-                <div>
-                  <label className="block text-sm font-bold text-stone-700 dark:text-zinc-400 mb-2">
-                    <MapPin size={14} className="inline mr-1 ml-1" />
-                    {isAr ? "العنوان بالتفصيل" : "Delivery Address"} *
-                  </label>
-                  <textarea
-                    value={formData.address}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        address: e.target.value,
-                      }))
-                    }
-                    rows={2}
-                    placeholder={
-                      isAr
-                        ? "المحافظة، المدينة، الشارع..."
-                        : "Governorate, City, Street..."
-                    }
-                    className="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 text-stone-900 dark:text-white rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-amber-500/40 dark:focus:ring-yellow-500/50 transition-all resize-none placeholder:text-stone-400 dark:placeholder:text-zinc-600 text-sm font-medium"
-                  />
-                </div>
-
-                {/* Notes */}
-                <div>
-                  <label className="block text-sm font-bold text-stone-700 dark:text-zinc-400 mb-2">
-                    <MessageCircle size={14} className="inline mr-1 ml-1" />
-                    {isAr ? "ملاحظات (اختياري)" : "Notes (Optional)"}
-                  </label>
-                  <textarea
-                    value={formData.notes}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        notes: e.target.value,
-                      }))
-                    }
-                    rows={2}
-                    placeholder={
-                      isAr
-                        ? "أي تفاصيل إضافية..."
-                        : "Any additional details..."
-                    }
-                    className="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 text-stone-900 dark:text-white rounded-xl py-3 px-4 focus:outline-none focus:ring-2 focus:ring-amber-500/40 dark:focus:ring-yellow-500/50 transition-all resize-none placeholder:text-stone-400 dark:placeholder:text-zinc-600 text-sm font-medium"
-                  />
-                </div>
-              </div>
-
-              {/* Submit Button */}
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                disabled={!isFormValid}
-                onClick={handleOrderSubmit}
-                className={`w-full py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-3 transition-all cursor-pointer font-cairo ${isFormValid
-                    ? "bg-green-600 hover:bg-green-500 text-white shadow-lg shadow-green-600/20"
-                    : "bg-stone-200 dark:bg-zinc-800 text-stone-400 dark:text-zinc-600 cursor-not-allowed"
-                  }`}
-              >
-                <MessageCircle size={22} />
-                {isAr
-                  ? "تأكيد وإرسال عبر واتساب"
-                  : "Confirm & Send via WhatsApp"}
-              </motion.button>
+                  {/* Submit Button */}
+                  <motion.button
+                    whileHover={{ scale: isFormValid && !isSubmitting ? 1.02 : 1 }}
+                    whileTap={{ scale: isFormValid && !isSubmitting ? 0.98 : 1 }}
+                    disabled={!isFormValid || isSubmitting}
+                    onClick={handleOrderSubmit}
+                    className={`w-full py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-3 transition-all cursor-pointer font-cairo ${isFormValid && !isSubmitting
+                        ? "bg-green-600 hover:bg-green-500 text-white shadow-lg shadow-green-600/20"
+                        : "bg-stone-200 dark:bg-zinc-800 text-stone-400 dark:text-zinc-600 cursor-not-allowed"
+                      }`}
+                  >
+                    {isSubmitting ? (
+                      <Loader2 size={22} className="animate-spin" />
+                    ) : (
+                      <MessageCircle size={22} />
+                    )}
+                    {isSubmitting
+                      ? isAr
+                        ? "جاري تسجيل الطلب..."
+                        : "Placing Order..."
+                      : isAr
+                        ? "تأكيد وإرسال عبر واتساب"
+                        : "Confirm & Send via WhatsApp"}
+                  </motion.button>
+                </>
+              )}
             </motion.div>
           </motion.div>
         )}
