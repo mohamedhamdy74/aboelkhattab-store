@@ -5,7 +5,7 @@ import { updateSession } from './utils/supabase/middleware';
 
 const intlMiddleware = createMiddleware(routing);
 
-export default async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Refresh session (Handles protection and redirects)

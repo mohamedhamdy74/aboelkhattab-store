@@ -166,7 +166,7 @@ export default function ProductsClient({ initialProducts, categories, selectedCa
         )}
 
         {initialProducts.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {initialProducts.map((product) => (
               <ProductCard key={product.id} product={product} locale={locale} />
             ))}
@@ -229,31 +229,31 @@ const ProductCard = memo(function ProductCard({ product, locale }: { product: Pr
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-3xl overflow-hidden group hover:border-amber-500/50 dark:hover:border-yellow-500/30 transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col cursor-pointer h-full hover:-translate-y-1.5"
+        className="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl overflow-hidden group hover:border-amber-500/50 dark:hover:border-yellow-500/30 transition-all duration-300 shadow-sm hover:shadow-lg flex flex-col cursor-pointer h-full hover:-translate-y-1"
       >
-        <div className="relative aspect-square overflow-hidden bg-stone-100 dark:bg-zinc-950">
+        <div className="relative aspect-[4/3] overflow-hidden bg-stone-100 dark:bg-zinc-950">
           <Image 
             src={product.image || "/images/img1.jpg"} 
             alt={locale === "ar" ? product.nameAr : product.nameEn} 
             fill 
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover group-hover:scale-108 transition-transform duration-700 opacity-95 group-hover:opacity-100"
           />
-          <div className="absolute top-4 left-4 z-20">
-            <span className="px-3 py-1 bg-[#faf8f5]/90 dark:bg-black/70 backdrop-blur-md text-amber-700 dark:text-yellow-400 text-xs font-black uppercase rounded-full border border-amber-500/20 dark:border-yellow-500/20 shadow-xs">
+          <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-20">
+            <span className="px-2 py-0.5 sm:px-2.5 sm:py-0.5 bg-[#faf8f5]/90 dark:bg-black/70 backdrop-blur-md text-amber-700 dark:text-yellow-400 text-[9px] sm:text-[10px] font-black uppercase rounded-full border border-amber-500/20 dark:border-yellow-500/20 shadow-xs">
               {locale === "ar" ? product.category.nameAr : product.category.nameEn}
             </span>
           </div>
         </div>
 
-        <div className="p-5 flex-1 flex flex-col">
-          <h3 className="text-base font-bold text-stone-900 dark:text-white mb-2 line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-yellow-400 transition-colors font-cairo">
+        <div className="p-2.5 sm:p-4 flex-1 flex flex-col">
+          <h3 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-white mb-1.5 sm:mb-2 line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-yellow-400 transition-colors font-cairo">
             {locale === "ar" ? product.nameAr : product.nameEn}
           </h3>
           {defaultVariant?.price && (
-            <div className="flex items-center justify-between mt-auto border-t border-stone-100 dark:border-white/5 pt-4">
-              <span className="text-xl font-black text-amber-600 dark:text-yellow-500 font-cairo">
-                {defaultVariant.price} <span className="text-xs font-bold text-stone-500 dark:text-zinc-500">EGP</span>
+            <div className="flex items-center justify-between mt-auto border-t border-stone-100 dark:border-white/5 pt-2 sm:pt-3">
+              <span className="text-sm sm:text-lg font-black text-amber-600 dark:text-yellow-500 font-cairo">
+                {defaultVariant.price} <span className="text-[10px] sm:text-xs font-bold text-stone-500 dark:text-zinc-500">EGP</span>
               </span>
               <AddToCartButton 
                 product={product} 
@@ -290,9 +290,9 @@ function AddToCartButton({ product, variant, locale }: { product: any, variant: 
         });
       }}
       aria-label="Add to cart"
-      className="w-10 h-10 rounded-full bg-stone-100 dark:bg-zinc-800 hover:bg-amber-500 dark:hover:bg-yellow-500 flex items-center justify-center text-stone-800 dark:text-white hover:text-black dark:hover:text-black transition-colors duration-200 border border-stone-200 dark:border-white/5 shadow-xs cursor-pointer active:scale-90"
+      className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-stone-100 dark:bg-zinc-800 hover:bg-amber-500 dark:hover:bg-yellow-500 flex items-center justify-center text-stone-800 dark:text-white hover:text-black dark:hover:text-black transition-colors duration-200 border border-stone-200 dark:border-white/5 shadow-xs cursor-pointer active:scale-90"
     >
-      <ShoppingBag size={18} />
+      <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
     </button>
   );
 }

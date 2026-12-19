@@ -49,6 +49,32 @@ export default function Footer() {
                   <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                 </svg>
               </a>
+              <a
+                href="https://www.instagram.com/aboelkhattab.perfumes?igsh=MW85bmhiMWhjcmNiZQ%3D%3D&utm_source=qr"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="w-12 h-12 rounded-full bg-white dark:bg-white/5 border border-stone-300/80 dark:border-white/10 flex items-center justify-center text-stone-800 dark:text-white hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-500 hover:to-purple-600 hover:text-white hover:border-pink-500 transition-all duration-300 shadow-xs"
+              >
+                {/* Instagram SVG */}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </a>
+              <a
+                href="https://www.tiktok.com/@abuelkhattabperfumes?_r=1&_t=ZS-9640yi1wPzU"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="TikTok"
+                className="w-12 h-12 rounded-full bg-white dark:bg-white/5 border border-stone-300/80 dark:border-white/10 flex items-center justify-center text-stone-800 dark:text-white hover:bg-zinc-900 dark:hover:bg-white hover:text-white dark:hover:text-black hover:border-zinc-900 dark:hover:border-white transition-all duration-300 shadow-xs"
+              >
+                {/* TikTok SVG */}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                </svg>
+              </a>
             </div>
 
           </div>
@@ -59,42 +85,36 @@ export default function Footer() {
             {t("branchesTitle")}
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Branch 1 */}
-            <div className="bg-white dark:bg-zinc-900/50 p-6 rounded-2xl border border-stone-200 dark:border-white/5 shadow-xs hover:border-amber-500/40 dark:hover:border-yellow-500/30 transition-colors">
-              <h5 className="font-bold text-stone-900 dark:text-white mb-4 text-base font-cairo">{t("branches.b1.name")}</h5>
-              <div className="space-y-3 text-sm text-stone-600 dark:text-gray-300">
-                <p className="flex items-start gap-2"><MapPin size={16} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-1" /> <span>{t("branches.b1.address")}</span></p>
-                <p className="flex items-start gap-2"><Clock size={16} className="text-cyan-600 dark:text-cyan-400 shrink-0 mt-1" /> <span>{t("hours")} {t("branches.b1.time")}</span></p>
+            {(["b1", "b2", "b3", "b4"] as const).map((branchKey) => (
+              <div
+                key={branchKey}
+                className="bg-white dark:bg-zinc-900/50 p-6 rounded-2xl border border-stone-200 dark:border-white/5 shadow-xs hover:border-amber-500/40 dark:hover:border-yellow-500/30 transition-colors"
+              >
+                <h5 className="font-bold text-stone-900 dark:text-white mb-4 text-base font-cairo">
+                  {t(`branches.${branchKey}.name`)}
+                </h5>
+                <div className="space-y-3 text-sm text-stone-600 dark:text-gray-300">
+                  <p className="flex items-start gap-2">
+                    <MapPin size={16} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-1" />
+                    <span>{t(`branches.${branchKey}.address`)}</span>
+                  </p>
+                  {branchKey === "b3" && (
+                    <p className="flex items-start gap-2">
+                      <Phone size={16} className="text-rose-500 dark:text-rose-400 shrink-0 mt-1" />
+                      <span dir="ltr">{t("branches.b3.phones")}</span>
+                    </p>
+                  )}
+                  <div className="flex items-start gap-2">
+                    <Clock size={16} className="text-cyan-600 dark:text-cyan-400 shrink-0 mt-1" />
+                    <div className="whitespace-pre-line leading-relaxed">
+                      <span className="font-semibold text-stone-800 dark:text-gray-200">{t("hours")}</span>
+                      {"\n"}
+                      {t(`branches.${branchKey}.time`)}
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-
-            {/* Branch 2 */}
-            <div className="bg-white dark:bg-zinc-900/50 p-6 rounded-2xl border border-stone-200 dark:border-white/5 shadow-xs hover:border-amber-500/40 dark:hover:border-yellow-500/30 transition-colors">
-              <h5 className="font-bold text-stone-900 dark:text-white mb-4 text-base font-cairo">{t("branches.b2.name")}</h5>
-              <div className="space-y-3 text-sm text-stone-600 dark:text-gray-300">
-                <p className="flex items-start gap-2"><MapPin size={16} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-1" /> <span>{t("branches.b2.address")}</span></p>
-                <p className="flex items-start gap-2"><Clock size={16} className="text-cyan-600 dark:text-cyan-400 shrink-0 mt-1" /> <span>{t("hours")} {t("branches.b2.time")}</span></p>
-              </div>
-            </div>
-
-            {/* Branch 3 */}
-            <div className="bg-white dark:bg-zinc-900/50 p-6 rounded-2xl border border-stone-200 dark:border-white/5 shadow-xs hover:border-amber-500/40 dark:hover:border-yellow-500/30 transition-colors">
-              <h5 className="font-bold text-stone-900 dark:text-white mb-4 text-base font-cairo">{t("branches.b3.name")}</h5>
-              <div className="space-y-3 text-sm text-stone-600 dark:text-gray-300">
-                <p className="flex items-start gap-2"><MapPin size={16} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-1" /> <span>{t("branches.b3.address")}</span></p>
-                <p className="flex items-start gap-2"><Phone size={16} className="text-rose-500 dark:text-rose-400 shrink-0 mt-1" /> <span dir="ltr">{t("branches.b3.phones")}</span></p>
-                <p className="flex items-start gap-2"><Clock size={16} className="text-cyan-600 dark:text-cyan-400 shrink-0 mt-1" /> <span>{t("hours")} {t("branches.b3.time")}</span></p>
-              </div>
-            </div>
-
-            {/* Branch 4 */}
-            <div className="bg-white dark:bg-zinc-900/50 p-6 rounded-2xl border border-stone-200 dark:border-white/5 shadow-xs hover:border-amber-500/40 dark:hover:border-yellow-500/30 transition-colors">
-              <h5 className="font-bold text-stone-900 dark:text-white mb-4 text-base font-cairo">{t("branches.b4.name")}</h5>
-              <div className="space-y-3 text-sm text-stone-600 dark:text-gray-300">
-                <p className="flex items-start gap-2"><MapPin size={16} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-1" /> <span>{t("branches.b4.address")}</span></p>
-                <p className="flex items-start gap-2"><Clock size={16} className="text-cyan-600 dark:text-cyan-400 shrink-0 mt-1" /> <span>{t("hours")} {t("branches.b4.time")}</span></p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
