@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import ProductsClient from "./components/ProductsClient";
 
-export default async function ProductsModule({ searchParams }: { searchParams: { category?: string, q?: string, page?: string } }) {
+export default async function ProductsModule({ searchParams }: { searchParams: { category?: string, q?: string, page?: string, offers?: string } }) {
   const categoryId = searchParams.category;
   const q = searchParams.q || "";
+  const onlyOffers = searchParams.offers === "true";
   const page = parseInt(searchParams.page || "1");
   const limit = 12;
   const skip = (page - 1) * limit;
@@ -13,6 +14,10 @@ export default async function ProductsModule({ searchParams }: { searchParams: {
 
   if (categoryId) {
     whereClause.categoryId = categoryId;
+  }
+
+  if (onlyOffers) {
+    whereClause.isOffer = true;
   }
 
   if (q) {
@@ -34,7 +39,7 @@ export default async function ProductsModule({ searchParams }: { searchParams: {
       include: {
         category: true,
         variants: {
-          orderBy: { price: 'asc' }
+          orderBy: [{ isDefault: 'desc' }, { price: 'asc' }]
         }
       },
       orderBy: { createdAt: 'asc' },
@@ -56,6 +61,7 @@ export default async function ProductsModule({ searchParams }: { searchParams: {
           selectedCategory={selectedCategory} 
           initialSearch={q} 
           initialCategoryId={categoryId || ""}
+          initialOnlyOffers={onlyOffers}
           currentPage={page}
           totalPages={totalPages}
         />

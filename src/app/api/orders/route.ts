@@ -12,6 +12,8 @@ interface OrderRequestBody {
   customerName?: string;
   customerPhone?: string;
   customerAddress?: string;
+  shippingZoneId?: string;
+  streetAddress?: string;
   notes?: string;
   items?: OrderRequestItem[];
 }
@@ -70,16 +72,55 @@ export async function POST(req: Request) {
 
     const customerName = body.customerName?.trim().slice(0, 120) || "";
     const customerPhone = body.customerPhone?.trim().slice(0, 30) || "";
-    const customerAddress = body.customerAddress?.trim().slice(0, 400) || "";
+    const shippingZoneId = body.shippingZoneId?.trim() || "";
+    const streetAddress = body.streetAddress?.trim().slice(0, 300) || "";
+    const legacyAddress = body.customerAddress?.trim().slice(0, 400) || "";
     const notes = body.notes?.trim().slice(0, 500) || null;
     const rawItems = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
 
-    if (!customerName || !customerPhone || !customerAddress) {
+    if (!customerName || !customerPhone) {
       return NextResponse.json(
-        { error: "بيانات العميل (الاسم، الهاتف، العنوان) مطلوبة" },
+        { error: "بيانات العميل (الاسم، الهاتف) مطلوبة" },
         { status: 400 }
       );
     }
+
+    if (!shippingZoneId && !legacyAddress) {
+      return NextResponse.json(
+        { error: "يرجى اختيار منطقة/محافظة التوصيل وكتابة العنوان" },
+        { status: 400 }
+      );
+    }
+
+    if (shippingZoneId && !streetAddress) {
+      return NextResponse.json(
+        { error: "يرجى كتابة تفاصيل العنوان داخل المنطقة المختارة" },
+        { status: 400 }
+      );
+    }
+
+    // Resolve authoritative shipping zone & rate from DB
+    let shippingZone = null;
+    if (shippingZoneId) {
+      shippingZone = await prisma.shippingZone.findFirst({
+        where: { id: shippingZoneId, isActive: true },
+      });
+      if (!shippingZone) {
+        return NextResponse.json(
+          { error: "منطقة الشحن المختارة غير متاحة حالياً، يرجى إعادة الاختيار" },
+          { status: 400 }
+        );
+      }
+    }
+
+    const scopeLabel = shippingZone
+      ? shippingZone.type === "ASWAN_INTERNAL"
+        ? "داخل أسوان"
+        : "محافظات"
+      : "";
+    const customerAddress = shippingZone
+      ? `${scopeLabel} - ${shippingZone.nameAr} - ${streetAddress}`.slice(0, 400)
+      : legacyAddress;
 
     if (rawItems.length === 0) {
       return NextResponse.json(
@@ -108,7 +149,7 @@ export async function POST(req: Request) {
       totalPrice: number;
     }> = [];
 
-    let totalAmount = 0;
+    let subtotalAmount = 0;
 
     for (const reqItem of rawItems) {
       const variant = variantMap.get(reqItem.variantId);
@@ -122,7 +163,7 @@ export async function POST(req: Request) {
       const quantity = Math.min(99, Math.max(1, Math.floor(Number(reqItem.quantity) || 1)));
       const unitPrice = variant.price;
       const totalPrice = unitPrice * quantity;
-      totalAmount += totalPrice;
+      subtotalAmount += totalPrice;
 
       orderItemsData.push({
         productId: variant.productId,
@@ -137,6 +178,10 @@ export async function POST(req: Request) {
       });
     }
 
+    const shippingCost = shippingZone ? shippingZone.price : 0;
+    const shippingZoneName = shippingZone ? shippingZone.nameAr : null;
+    const totalAmount = subtotalAmount + shippingCost;
+
     // Create order with retry on unique orderNumber collision
     let createdOrder = null;
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -149,6 +194,10 @@ export async function POST(req: Request) {
             customerPhone,
             customerAddress,
             notes,
+            subtotalAmount,
+            shippingCost,
+            shippingZoneId: shippingZone?.id || null,
+            shippingZoneName,
             totalAmount,
             status: "ORDERED",
             items: {
@@ -182,6 +231,10 @@ export async function POST(req: Request) {
         id: createdOrder.id,
         orderNumber: createdOrder.orderNumber,
         status: createdOrder.status,
+        customerAddress: createdOrder.customerAddress,
+        subtotalAmount: createdOrder.subtotalAmount,
+        shippingCost: createdOrder.shippingCost,
+        shippingZoneName: createdOrder.shippingZoneName,
         totalAmount: createdOrder.totalAmount,
         createdAt: createdOrder.createdAt,
       },

@@ -2,6 +2,7 @@
   "navbar": {
     "home": "Home",
     "products": "Products",
+    "offers": "Offers",
     "categories": "Categories",
     "contact": "Contact Us"
   },
@@ -29,6 +30,16 @@
         "quality": "Imported Quality",
         "handmade": "Handmade with Love"
       }
+    },
+    "offers": {
+      "badge": "Exclusive Deals",
+      "title": "Special Offers",
+      "subtitle": "Enjoy our best limited-time discounts and special bundles.",
+      "viewAll": "View All Offers",
+      "offerTag": "Special Offer",
+      "empty": "No active offers right now. Stay tuned or browse all products.",
+      "browseAll": "Browse Products",
+      "currency": "EGP"
     },
     "featured": {
       "title": "Featured Selections",

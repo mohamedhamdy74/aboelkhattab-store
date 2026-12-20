@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, Package, Grid2X2, Layers, Star, ChevronLeft, ChevronRight } from "lucide-react";
-import { deleteProduct, toggleProductStatus, toggleProductFeatured } from "./actions";
+import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, Package, Grid2X2, Layers, Star, Tag, ChevronLeft, ChevronRight } from "lucide-react";
+import { deleteProduct, toggleProductStatus, toggleProductFeatured, toggleProductOffer } from "./actions";
 import DeleteButton from "../components/DeleteButton";
 import ProductFilters from "./components/ProductFilters";
 
@@ -141,13 +141,28 @@ export default async function ProductsPage({
                             "use server";
                             await toggleProductFeatured(prod.id, !prod.isFeatured);
                           }}>
-                            <button type="submit" className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all ${
+                            <button type="submit" className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all cursor-pointer ${
                               prod.isFeatured
                                 ? "bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-900/50 shadow-sm"
                                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-zinc-600"
                             }`}>
                               <Star className={`w-3 h-3 ${prod.isFeatured ? "fill-yellow-500" : ""}`} />
                               {prod.isFeatured ? "منتج مميز" : "تمييز المنتج"}
+                            </button>
+                          </form>
+
+                          {/* في العرض */}
+                          <form action={async () => {
+                            "use server";
+                            await toggleProductOffer(prod.id, !prod.isOffer);
+                          }}>
+                            <button type="submit" className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all cursor-pointer ${
+                              prod.isOffer
+                                ? "bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 shadow-sm"
+                                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-zinc-600"
+                            }`}>
+                              <Tag className={`w-3 h-3 ${prod.isOffer ? "fill-rose-500/20" : ""}`} />
+                              {prod.isOffer ? "في العرض" : "إضافة للعرض"}
                             </button>
                           </form>
 

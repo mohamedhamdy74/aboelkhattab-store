@@ -30,6 +30,20 @@ export async function toggleProductFeatured(id: string, isFeatured: boolean) {
     data: { isFeatured },
   });
   revalidatePath("/admin/products");
+  revalidatePath("/");
+  revalidatePath("/products");
+}
+
+// ─── تبديل حالة "في العرض" للمنتج ─────────────────
+export async function toggleProductOffer(id: string, isOffer: boolean) {
+  await assertAdmin();
+  await prisma.product.update({
+    where: { id },
+    data: { isOffer },
+  });
+  revalidatePath("/admin/products");
+  revalidatePath("/");
+  revalidatePath("/products");
 }
 
 // ─── إنشاء منتج جديد (Called from API route) ────────
@@ -43,6 +57,7 @@ export async function createProductInDB(data: {
   categoryId: string;
   isActive: boolean;
   isFeatured: boolean;
+  isOffer: boolean;
   variants: Array<{
     sizeAr: string;
     sizeEn: string;
@@ -64,6 +79,7 @@ export async function createProductInDB(data: {
       categoryId: data.categoryId,
       isActive: data.isActive,
       isFeatured: data.isFeatured,
+      isOffer: data.isOffer,
       variants: {
         create: data.variants,
       },
@@ -71,5 +87,7 @@ export async function createProductInDB(data: {
   });
 
   revalidatePath("/admin/products");
+  revalidatePath("/");
+  revalidatePath("/products");
   return { success: true, id: newProduct.id };
 }

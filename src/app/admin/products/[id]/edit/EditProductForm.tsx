@@ -99,6 +99,7 @@ export default function EditProductForm({
     formData.append("categoryId",    (form.elements.namedItem("categoryId") as HTMLSelectElement).value);
     formData.append("isActive",      String((form.elements.namedItem("isActive") as HTMLInputElement).checked));
     formData.append("isFeatured",    String((form.elements.namedItem("isFeatured") as HTMLInputElement).checked));
+    formData.append("isOffer",       String((form.elements.namedItem("isOffer") as HTMLInputElement).checked));
 
     if (imageChanged && imageRef.current?.files?.[0]) {
       formData.append("image", imageRef.current.files[0]);
@@ -253,6 +254,10 @@ export default function EditProductForm({
             <input name="isFeatured" type="checkbox" defaultChecked={product.isFeatured} className="w-5 h-5 accent-emerald-600" />
             <span className="font-bold text-emerald-700 dark:text-emerald-400 select-none">منتج مميز (يظهر في الواجهة)</span>
           </label>
+          <label className="flex items-center gap-3 cursor-pointer p-4 bg-rose-50 dark:bg-rose-900/10 border border-rose-200 dark:border-rose-500/20 rounded-xl">
+            <input name="isOffer" type="checkbox" defaultChecked={product.isOffer} className="w-5 h-5 accent-rose-600" />
+            <span className="font-bold text-rose-700 dark:text-rose-400 select-none">في العروض (يظهر في قسم العروض بخصم وبادج مميز)</span>
+          </label>
         </div>
       </div>
 
@@ -296,7 +301,7 @@ export default function EditProductForm({
                   <input required value={v.price} onChange={e => updateVariant(index, "price", e.target.value)} type="number" step="0.01" min="0" className="w-full px-3 py-2.5 text-sm font-bold text-indigo-600 dark:text-indigo-400 rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-400/40" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-zinc-500">السعر القديم</label>
+                  <label className="text-xs font-bold text-zinc-500">السعر القديم (مشطوب - اختياري)</label>
                   <input value={v.oldPrice} onChange={e => updateVariant(index, "oldPrice", e.target.value)} type="number" step="0.01" min="0" className="w-full px-3 py-2.5 text-sm text-zinc-500 rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-300" />
                 </div>
               </div>

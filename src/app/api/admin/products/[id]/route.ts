@@ -25,6 +25,7 @@ export async function PATCH(
       categoryId:    formData.get("categoryId") as string,
       isActive:      formData.get("isActive")   !== "false",
       isFeatured:    formData.get("isFeatured") === "true",
+      isOffer:       formData.get("isOffer")    === "true",
     };
 
     // Upload new image if provided
@@ -74,6 +75,8 @@ export async function PATCH(
     });
 
     revalidatePath("/admin/products");
+    revalidatePath("/");
+    revalidatePath("/products");
     return NextResponse.json({ success: true, id: updated.id });
   } catch (err: any) {
     console.error("[UPDATE_PRODUCT]", err);

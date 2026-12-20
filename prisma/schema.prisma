@@ -42,6 +42,7 @@ model Product {
   
   isActive       Boolean          @default(true)
   isFeatured     Boolean          @default(false)
+  isOffer        Boolean          @default(false)
   
   categoryId     String
   category       Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict) 
@@ -76,6 +77,31 @@ model ProductVariant {
 }
 
 // ==========================================
+// 3.5 مناطق وأسعار الشحن (Shipping Zones)
+// ==========================================
+enum ShippingType {
+  ASWAN_INTERNAL // داخل أسوان
+  GOVERNORATE    // محافظات / خارج أسوان
+}
+
+model ShippingZone {
+  id        String       @id @default(cuid())
+  type      ShippingType @default(GOVERNORATE)
+  nameAr    String
+  nameEn    String
+  detailsAr String?      @db.Text
+  detailsEn String?      @db.Text
+  price     Float
+  sortOrder Int          @default(0)
+  isActive  Boolean      @default(true)
+
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([type, isActive, sortOrder])
+}
+
+// ==========================================
 // 4. حالات الطلب
 // ==========================================
 enum OrderStatus {
@@ -94,9 +120,13 @@ model Order {
   customerName    String
   customerPhone   String
   customerAddress String      @db.Text
-  notes           String?     @db.Text
-  totalAmount     Float
-  status          OrderStatus @default(ORDERED)
+  notes            String?     @db.Text
+  subtotalAmount   Float       @default(0)
+  shippingCost     Float       @default(0)
+  shippingZoneId   String?
+  shippingZoneName String?
+  totalAmount      Float
+  status           OrderStatus @default(ORDERED)
 
   items           OrderItem[]
 

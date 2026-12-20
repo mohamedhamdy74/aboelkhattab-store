@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useLocale } from "next-intl";
 import { Category, Product, ProductVariant } from "@prisma/client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -13,6 +13,7 @@ import {
   CheckoutCustomerData,
   PlaceOrderResult,
 } from "@/lib/checkout";
+import { ShippingZoneItem, ShippingZoneType } from "@/lib/shipping";
 import CustomerOrderFields from "@/components/CustomerOrderFields";
 import {
   ShoppingBag,
@@ -28,6 +29,9 @@ import {
   Truck,
   Shield,
   Loader2,
+  Tag,
+  MapPin,
+  Globe2,
 } from "lucide-react";
 
 type ProductWithDetails = Product & {
@@ -37,8 +41,10 @@ type ProductWithDetails = Product & {
 
 export default function ProductDetailClient({
   product,
+  shippingZones,
 }: {
   product: ProductWithDetails;
+  shippingZones: ShippingZoneItem[];
 }) {
   const locale = useLocale();
   const isAr = locale === "ar";
@@ -57,26 +63,60 @@ export default function ProductDetailClient({
   const [formData, setFormData] = useState<CheckoutCustomerData>({
     name: "",
     phone: "",
-    address: "",
+    shippingZoneId: "",
+    streetAddress: "",
     notes: "",
   });
+  const [previewScope, setPreviewScope] = useState<ShippingZoneType>("ASWAN_INTERNAL");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<PlaceOrderResult | null>(null);
 
   const hasSavedProfile = Boolean(
-    profile.name.trim() && profile.phone.trim() && profile.address.trim()
+    profile.name.trim() && profile.phone.trim() && (profile.streetAddress || profile.address).trim()
   );
 
   // Hydrate form fields from saved customer profile automatically
   useEffect(() => {
+    const validSavedZone = shippingZones.some((z) => z.id === profile.shippingZoneId)
+      ? profile.shippingZoneId
+      : "";
     setFormData((prev) => ({
       name: prev.name || profile.name || "",
       phone: prev.phone || profile.phone || "",
-      address: prev.address || profile.address || "",
+      shippingZoneId: prev.shippingZoneId || validSavedZone || "",
+      streetAddress: prev.streetAddress || profile.streetAddress || profile.address || "",
       notes: prev.notes || "",
     }));
-  }, [profile.name, profile.phone, profile.address]);
+  }, [profile.name, profile.phone, profile.shippingZoneId, profile.streetAddress, profile.address, shippingZones]);
+
+  const selectedZone = useMemo(
+    () => shippingZones.find((z) => z.id === formData.shippingZoneId) || null,
+    [shippingZones, formData.shippingZoneId]
+  );
+
+  const activePreviewScope = selectedZone ? selectedZone.type : previewScope;
+
+  const aswanZones = useMemo(
+    () => shippingZones.filter((z) => z.type === "ASWAN_INTERNAL"),
+    [shippingZones]
+  );
+  const govZones = useMemo(
+    () => shippingZones.filter((z) => z.type === "GOVERNORATE"),
+    [shippingZones]
+  );
+  const minAswanPrice = useMemo(
+    () => (aswanZones.length > 0 ? Math.min(...aswanZones.map((z) => z.price)) : null),
+    [aswanZones]
+  );
+  const minGovPrice = useMemo(
+    () => (govZones.length > 0 ? Math.min(...govZones.map((z) => z.price)) : null),
+    [govZones]
+  );
+  const previewZones = activePreviewScope === "ASWAN_INTERNAL" ? aswanZones : govZones;
+
+  const shippingCost = selectedZone ? selectedZone.price : 0;
+  const totalWithShipping = selectedVariant.price + shippingCost;
 
   const handleCloseModal = () => {
     setShowOrderForm(false);
@@ -94,7 +134,9 @@ export default function ProductDetailClient({
     setProfile({
       name: formData.name.trim(),
       phone: formData.phone.trim(),
-      address: formData.address.trim(),
+      shippingZoneId: formData.shippingZoneId,
+      streetAddress: formData.streetAddress.trim(),
+      address: formData.streetAddress.trim(),
     });
 
     try {
@@ -131,7 +173,10 @@ export default function ProductDetailClient({
   };
 
   const isFormValid =
-    formData.name.trim() && formData.phone.trim() && formData.address.trim();
+    formData.name.trim() &&
+    formData.phone.trim() &&
+    formData.shippingZoneId.trim() &&
+    formData.streetAddress.trim();
 
   const discount =
     selectedVariant.oldPrice
@@ -268,13 +313,27 @@ export default function ProductDetailClient({
             transition={{ duration: 0.6, delay: 0.2 }}
             className="flex flex-col"
           >
-            {/* Category Badge */}
-            <Link
-              href={`/products?category=${product.categoryId}` as any}
-              className="inline-flex items-center gap-2 text-sm font-bold text-amber-700 dark:text-yellow-400 bg-amber-500/10 dark:bg-yellow-500/10 px-4 py-1.5 rounded-full border border-amber-500/20 dark:border-yellow-500/20 w-fit mb-4 hover:bg-amber-500/20 transition-colors shadow-xs"
-            >
-              {isAr ? product.category.nameAr : product.category.nameEn}
-            </Link>
+            {/* Category & Offer Badges */}
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <Link
+                href={`/products?category=${product.categoryId}` as any}
+                className="inline-flex items-center gap-2 text-sm font-bold text-amber-700 dark:text-yellow-400 bg-amber-500/10 dark:bg-yellow-500/10 px-4 py-1.5 rounded-full border border-amber-500/20 dark:border-yellow-500/20 w-fit hover:bg-amber-500/20 transition-colors shadow-xs"
+              >
+                {isAr ? product.category.nameAr : product.category.nameEn}
+              </Link>
+              {(product.isOffer || (selectedVariant.oldPrice !== null && selectedVariant.oldPrice > selectedVariant.price)) && (
+                <span className="inline-flex items-center gap-1.5 text-sm font-black text-white bg-gradient-to-r from-rose-600 to-amber-500 px-4 py-1.5 rounded-full shadow-md shadow-rose-600/20">
+                  <Tag size={15} />
+                  {selectedVariant.oldPrice !== null && selectedVariant.oldPrice > selectedVariant.price
+                    ? isAr
+                      ? `عرض خاص -${Math.round(((selectedVariant.oldPrice - selectedVariant.price) / selectedVariant.oldPrice) * 100)}%`
+                      : `Special Offer -${Math.round(((selectedVariant.oldPrice - selectedVariant.price) / selectedVariant.oldPrice) * 100)}%`
+                    : isAr
+                      ? "عرض خاص"
+                      : "Special Offer"}
+                </span>
+              )}
+            </div>
 
             {/* Product Name */}
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-stone-900 dark:text-white mb-5 leading-tight font-cairo">
@@ -311,8 +370,8 @@ export default function ProductDetailClient({
               </div>
             </div>
 
-            {/* Price */}
-            <div className="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-3xl p-6 mb-8 shadow-sm transition-colors duration-300">
+            {/* Price & Shipping Calculator */}
+            <div className="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-3xl p-6 mb-8 shadow-sm transition-colors duration-300 space-y-4">
               <div className="flex items-end gap-4">
                 <span className="text-4xl font-black text-amber-600 dark:text-yellow-500 font-cairo">
                   {selectedVariant.price}
@@ -320,18 +379,121 @@ export default function ProductDetailClient({
                     {isAr ? "جنيه" : "EGP"}
                   </span>
                 </span>
-                {selectedVariant.oldPrice && (
-                  <span className="text-lg text-stone-400 dark:text-zinc-600 line-through font-cairo">
+                {selectedVariant.oldPrice !== null && selectedVariant.oldPrice > selectedVariant.price && (
+                  <span className="text-lg text-stone-400 dark:text-zinc-500 line-through font-cairo">
                     {selectedVariant.oldPrice} {isAr ? "جنيه" : "EGP"}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-stone-500 dark:text-zinc-400 mt-2 flex items-center gap-2 font-medium">
-                <Truck size={14} className="text-amber-600 dark:text-yellow-500" />
-                {isAr
-                  ? "* السعر لا يشمل تكلفة الشحن"
-                  : "* Price does not include shipping cost"}
-              </p>
+
+              {/* Shipping Preview Box */}
+              {shippingZones.length > 0 && (
+                <div className="pt-4 border-t border-stone-100 dark:border-zinc-800 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 text-stone-700 dark:text-zinc-300">
+                      <Truck size={15} className="text-amber-600 dark:text-yellow-500" />
+                      {isAr ? "أسعار الشحن لهذا المنتج:" : "Shipping rates for this product:"}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {minAswanPrice !== null && (
+                        <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                          {isAr ? `داخل أسوان: من ${minAswanPrice} ج` : `Aswan: from ${minAswanPrice} EGP`}
+                        </span>
+                      )}
+                      {minGovPrice !== null && (
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                          {isAr ? `المحافظات: من ${minGovPrice} ج` : `Govs: from ${minGovPrice} EGP`}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Scope switch + area select */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewScope("ASWAN_INTERNAL");
+                        if (selectedZone && selectedZone.type !== "ASWAN_INTERNAL") {
+                          setFormData((p) => ({ ...p, shippingZoneId: "" }));
+                        }
+                      }}
+                      className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                        activePreviewScope === "ASWAN_INTERNAL"
+                          ? "bg-amber-500 text-stone-950 border-amber-500"
+                          : "bg-stone-50 dark:bg-zinc-950 text-stone-600 dark:text-zinc-400 border-stone-200 dark:border-zinc-800"
+                      }`}
+                    >
+                      <MapPin size={14} />
+                      {isAr ? "داخل أسوان" : "Inside Aswan"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewScope("GOVERNORATE");
+                        if (selectedZone && selectedZone.type !== "GOVERNORATE") {
+                          setFormData((p) => ({ ...p, shippingZoneId: "" }));
+                        }
+                      }}
+                      className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                        activePreviewScope === "GOVERNORATE"
+                          ? "bg-amber-500 text-stone-950 border-amber-500"
+                          : "bg-stone-50 dark:bg-zinc-950 text-stone-600 dark:text-zinc-400 border-stone-200 dark:border-zinc-800"
+                      }`}
+                    >
+                      <Globe2 size={14} />
+                      {isAr ? "محافظات (خارج أسوان)" : "Governorates"}
+                    </button>
+                  </div>
+
+                  <select
+                    value={formData.shippingZoneId}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, shippingZoneId: e.target.value }))
+                    }
+                    className="w-full bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 text-stone-900 dark:text-white rounded-xl py-2.5 px-3.5 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer"
+                  >
+                    <option value="">
+                      {isAr
+                        ? "-- اختر منطقتك لحساب الإجمالي بالشحن --"
+                        : "-- Select your area to see total with shipping --"}
+                    </option>
+                    {previewZones.map((zone) => (
+                      <option key={zone.id} value={zone.id}>
+                        {isAr ? zone.nameAr : zone.nameEn} — {zone.price} {isAr ? "ج.م" : "EGP"}
+                      </option>
+                    ))}
+                  </select>
+
+                  {selectedZone && (
+                    <div className="rounded-2xl bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 p-3.5 space-y-1.5 text-xs">
+                      {(selectedZone.detailsAr || selectedZone.detailsEn) && (
+                        <p className="text-stone-500 dark:text-zinc-400">
+                          {isAr
+                            ? selectedZone.detailsAr
+                            : selectedZone.detailsEn || selectedZone.detailsAr}
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-stone-600 dark:text-zinc-300 font-bold">
+                          {isAr ? "سعر الشحن للمنطقة:" : "Shipping Cost:"}
+                        </span>
+                        <span className="font-black text-amber-600 dark:text-yellow-400">
+                          +{shippingCost} {isAr ? "ج.م" : "EGP"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between pt-1.5 border-t border-stone-200/70 dark:border-zinc-800 text-sm">
+                        <span className="font-black text-stone-900 dark:text-white">
+                          {isAr ? "الإجمالي شامل الشحن:" : "Total with Shipping:"}
+                        </span>
+                        <span className="font-black text-emerald-600 dark:text-emerald-400">
+                          {totalWithShipping} {isAr ? "ج.م" : "EGP"}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Buy Buttons */}
@@ -485,40 +647,60 @@ export default function ProductDetailClient({
               ) : (
                 <>
                   {/* Order Summary */}
-                  <div className="bg-stone-50 dark:bg-zinc-950 rounded-2xl p-4 mb-6 flex items-center gap-4 border border-stone-200 dark:border-zinc-800">
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-stone-100 dark:bg-zinc-900">
-                      <Image
-                        src={product.image}
-                        alt=""
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
+                  <div className="bg-stone-50 dark:bg-zinc-950 rounded-2xl p-4 mb-6 space-y-3 border border-stone-200 dark:border-zinc-800">
+                    <div className="flex items-center gap-4">
+                      <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-stone-100 dark:bg-zinc-900">
+                        <Image
+                          src={product.image}
+                          alt=""
+                          fill
+                          sizes="64px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-stone-900 dark:text-white font-bold truncate font-cairo">
+                          {isAr ? product.nameAr : product.nameEn}
+                        </h4>
+                        <p className="text-stone-500 dark:text-zinc-500 text-sm">
+                          {isAr ? selectedVariant.sizeAr : selectedVariant.sizeEn}
+                        </p>
+                      </div>
+                      <div className="text-amber-600 dark:text-yellow-500 font-black text-lg shrink-0 font-cairo">
+                        {selectedVariant.price}{" "}
+                        <span className="text-xs font-bold text-stone-500 dark:text-zinc-500">
+                          {isAr ? "جنيه" : "EGP"}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-stone-900 dark:text-white font-bold truncate font-cairo">
-                        {isAr ? product.nameAr : product.nameEn}
-                      </h4>
-                      <p className="text-stone-500 dark:text-zinc-500 text-sm">
-                        {isAr ? selectedVariant.sizeAr : selectedVariant.sizeEn}
-                      </p>
-                    </div>
-                    <div className="text-amber-600 dark:text-yellow-500 font-black text-lg shrink-0 font-cairo">
-                      {selectedVariant.price}{" "}
-                      <span className="text-xs font-bold text-stone-500 dark:text-zinc-500">
-                        {isAr ? "جنيه" : "EGP"}
-                      </span>
-                    </div>
-                  </div>
 
-                  {/* Shipping Note */}
-                  <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 mb-6 flex items-start gap-3">
-                    <Truck size={20} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-0.5" />
-                    <p className="text-sm text-amber-800 dark:text-yellow-500/90 font-medium">
-                      {isAr
-                        ? "هذا السعر للمنتج فقط وسيتم إضافة تكلفة الشحن حسب المنطقة"
-                        : "This is the product price only. Shipping cost will be added based on your location."}
-                    </p>
+                    <div className="pt-3 border-t border-stone-200/70 dark:border-zinc-800 space-y-1.5 text-sm">
+                      <div className="flex items-center justify-between text-stone-600 dark:text-zinc-400">
+                        <span className="flex items-center gap-1.5">
+                          <Truck size={15} className="text-amber-600 dark:text-yellow-500" />
+                          {selectedZone
+                            ? isAr
+                              ? `الشحن (${selectedZone.nameAr})`
+                              : `Shipping (${selectedZone.nameEn})`
+                            : isAr
+                              ? "الشحن"
+                              : "Shipping"}
+                        </span>
+                        <span className="font-bold">
+                          {selectedZone
+                            ? `${shippingCost} ${isAr ? "جنيه" : "EGP"}`
+                            : isAr
+                              ? "اختر المنطقة بالأسفل"
+                              : "Select area below"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between font-black text-base text-stone-900 dark:text-white pt-1">
+                        <span>{isAr ? "الإجمالي النهائي:" : "Final Total:"}</span>
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          {totalWithShipping} {isAr ? "جنيه" : "EGP"}
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Form Fields */}
@@ -526,6 +708,7 @@ export default function ProductDetailClient({
                     <CustomerOrderFields
                       formData={formData}
                       onChange={setFormData}
+                      shippingZones={shippingZones}
                       hasSavedProfile={hasSavedProfile}
                       isAr={isAr}
                     />

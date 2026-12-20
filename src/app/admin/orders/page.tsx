@@ -172,6 +172,11 @@ export default async function AdminOrdersPage({
 
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="text-left">
+                    {order.shippingCost > 0 && (
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        منتجات: {order.subtotalAmount} ج + شحن ({order.shippingZoneName || "منطقة"}): {order.shippingCost} ج
+                      </p>
+                    )}
                     <span className="text-xs text-zinc-400 ml-1.5">الإجمالي:</span>
                     <span className="text-lg font-black text-amber-600 dark:text-amber-400">
                       {order.totalAmount} ج

@@ -15,7 +15,8 @@ export interface CheckoutOrderItem {
 export interface CheckoutCustomerData {
   name: string;
   phone: string;
-  address: string;
+  shippingZoneId: string;
+  streetAddress: string;
   notes?: string;
 }
 
@@ -23,6 +24,9 @@ export interface PlaceOrderResult {
   id: string;
   orderNumber: string;
   status: string;
+  subtotalAmount: number;
+  shippingCost: number;
+  shippingZoneName: string | null;
   totalAmount: number;
   whatsappUrl: string;
 }
@@ -31,10 +35,24 @@ export function buildWhatsAppOrderUrl(params: {
   orderNumber: string;
   items: CheckoutOrderItem[];
   customer: CheckoutCustomerData;
+  fullAddress: string;
+  subtotalAmount: number;
+  shippingCost: number;
+  shippingZoneName: string | null;
   totalAmount: number;
   isAr: boolean;
 }): string {
-  const { orderNumber, items, customer, totalAmount, isAr } = params;
+  const {
+    orderNumber,
+    items,
+    customer,
+    fullAddress,
+    subtotalAmount,
+    shippingCost,
+    shippingZoneName,
+    totalAmount,
+    isAr,
+  } = params;
 
   let message = isAr
     ? `🛒 *طلب جديد من متجر أبو الخطاب*\n` +
@@ -59,17 +77,19 @@ export function buildWhatsAppOrderUrl(params: {
   });
 
   message += isAr
-    ? `\n💵 *إجمالي المنتجات:* ${totalAmount} جنيه\n` +
-      `🚚 *ملاحظة:* سيتم إضافة تكلفة الشحن حسب المنطقة\n\n` +
+    ? `\n💵 *إجمالي المنتجات:* ${subtotalAmount} جنيه\n` +
+      `🚚 *الشحن (${shippingZoneName || "حسب المنطقة"}):* ${shippingCost} جنيه\n` +
+      `✅ *الإجمالي النهائي:* ${totalAmount} جنيه\n\n` +
       `👤 *الاسم:* ${customer.name}\n` +
       `📱 *الهاتف:* ${customer.phone}\n` +
-      `📍 *العنوان:* ${customer.address}\n` +
+      `📍 *العنوان:* ${fullAddress}\n` +
       (customer.notes?.trim() ? `📝 *ملاحظات:* ${customer.notes.trim()}\n` : "")
-    : `\n💵 *Total Price:* ${totalAmount} EGP\n` +
-      `🚚 *Note:* Shipping cost will be added based on location.\n\n` +
+    : `\n💵 *Subtotal:* ${subtotalAmount} EGP\n` +
+      `🚚 *Shipping (${shippingZoneName || "Area"}):* ${shippingCost} EGP\n` +
+      `✅ *Final Total:* ${totalAmount} EGP\n\n` +
       `👤 *Name:* ${customer.name}\n` +
       `📱 *Phone:* ${customer.phone}\n` +
-      `📍 *Address:* ${customer.address}\n` +
+      `📍 *Address:* ${fullAddress}\n` +
       (customer.notes?.trim() ? `📝 *Notes:* ${customer.notes.trim()}\n` : "");
 
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -103,7 +123,8 @@ export async function submitOrderAndOpenWhatsApp(params: {
       body: JSON.stringify({
         customerName: customer.name.trim(),
         customerPhone: customer.phone.trim(),
-        customerAddress: customer.address.trim(),
+        shippingZoneId: customer.shippingZoneId,
+        streetAddress: customer.streetAddress.trim(),
         notes: customer.notes?.trim() || "",
         items: items.map((item) => ({
           productId: item.productId,
@@ -123,6 +144,10 @@ export async function submitOrderAndOpenWhatsApp(params: {
       orderNumber: data.orderNumber,
       items,
       customer,
+      fullAddress: data.customerAddress || customer.streetAddress.trim(),
+      subtotalAmount: data.subtotalAmount,
+      shippingCost: data.shippingCost,
+      shippingZoneName: data.shippingZoneName,
       totalAmount: data.totalAmount,
       isAr,
     });
@@ -137,6 +162,9 @@ export async function submitOrderAndOpenWhatsApp(params: {
       id: data.id,
       orderNumber: data.orderNumber,
       status: data.status,
+      subtotalAmount: data.subtotalAmount,
+      shippingCost: data.shippingCost,
+      shippingZoneName: data.shippingZoneName,
       totalAmount: data.totalAmount,
       whatsappUrl,
     };

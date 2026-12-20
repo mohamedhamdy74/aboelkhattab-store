@@ -35,6 +35,7 @@ export default function Navbar() {
   const navLinks = [
     { name: navT('home'), href: '/' },
     { name: navT('products'), href: '/products' },
+    { name: navT('offers'), href: '/#offers' },
     { name: navT('categories'), href: '/#categories' },
     { name: navT('contact'), href: '/#footer' },
   ];

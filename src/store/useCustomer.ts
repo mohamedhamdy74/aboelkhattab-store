@@ -5,6 +5,8 @@ export interface CustomerProfile {
   name: string;
   phone: string;
   address: string;
+  shippingZoneId: string;
+  streetAddress: string;
 }
 
 interface CustomerStore {
@@ -22,6 +24,8 @@ export const useCustomer = create<CustomerStore>()(
         name: "",
         phone: "",
         address: "",
+        shippingZoneId: "",
+        streetAddress: "",
       },
       lastOrderNumber: null,
       setProfile: (partial) =>
@@ -34,7 +38,13 @@ export const useCustomer = create<CustomerStore>()(
       setLastOrderNumber: (orderNumber) => set({ lastOrderNumber: orderNumber }),
       clearProfile: () =>
         set({
-          profile: { name: "", phone: "", address: "" },
+          profile: {
+            name: "",
+            phone: "",
+            address: "",
+            shippingZoneId: "",
+            streetAddress: "",
+          },
           lastOrderNumber: null,
         }),
     }),

@@ -23,8 +23,9 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useLocale } from "next-intl";
+import { ShippingZoneItem } from "@/lib/shipping";
 
 interface Props {
   isOpen: boolean;
@@ -41,10 +42,13 @@ export default function CartSheet({ isOpen, onClose }: Props) {
 
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState<DrawerStep>("cart");
+  const [shippingZones, setShippingZones] = useState<ShippingZoneItem[]>([]);
+  const [loadingZones, setLoadingZones] = useState(false);
   const [formData, setFormData] = useState<CheckoutCustomerData>({
     name: "",
     phone: "",
-    address: "",
+    shippingZoneId: "",
+    streetAddress: "",
     notes: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -56,22 +60,60 @@ export default function CartSheet({ isOpen, onClose }: Props) {
   }, []);
 
   useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    setLoadingZones(true);
+    fetch("/api/shipping-zones")
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && Array.isArray(data?.zones)) {
+          setShippingZones(data.zones);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingZones(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    const validSavedZone =
+      shippingZones.length === 0 ||
+      shippingZones.some((z) => z.id === profile.shippingZoneId)
+        ? profile.shippingZoneId
+        : "";
     setFormData((prev) => ({
       name: prev.name || profile.name || "",
       phone: prev.phone || profile.phone || "",
-      address: prev.address || profile.address || "",
+      shippingZoneId: prev.shippingZoneId || validSavedZone || "",
+      streetAddress: prev.streetAddress || profile.streetAddress || profile.address || "",
       notes: prev.notes || "",
     }));
-  }, [profile.name, profile.phone, profile.address]);
+  }, [profile.name, profile.phone, profile.shippingZoneId, profile.streetAddress, profile.address, shippingZones]);
+
+  const selectedZone = useMemo(
+    () => shippingZones.find((z) => z.id === formData.shippingZoneId) || null,
+    [shippingZones, formData.shippingZoneId]
+  );
 
   if (!mounted) return null;
 
+  const subtotal = getTotalPrice();
+  const shippingCost = selectedZone ? selectedZone.price : 0;
+  const finalTotal = subtotal + shippingCost;
+
   const hasSavedProfile = Boolean(
-    profile.name.trim() && profile.phone.trim() && profile.address.trim()
+    profile.name.trim() && profile.phone.trim() && (profile.streetAddress || profile.address).trim()
   );
 
   const isFormValid = Boolean(
-    formData.name.trim() && formData.phone.trim() && formData.address.trim()
+    formData.name.trim() &&
+      formData.phone.trim() &&
+      formData.shippingZoneId.trim() &&
+      formData.streetAddress.trim()
   );
 
   const handleCloseDrawer = () => {
@@ -93,7 +135,9 @@ export default function CartSheet({ isOpen, onClose }: Props) {
     setProfile({
       name: formData.name.trim(),
       phone: formData.phone.trim(),
-      address: formData.address.trim(),
+      shippingZoneId: formData.shippingZoneId,
+      streetAddress: formData.streetAddress.trim(),
+      address: formData.streetAddress.trim(),
     });
 
     try {
@@ -275,6 +319,8 @@ export default function CartSheet({ isOpen, onClose }: Props) {
                   <CustomerOrderFields
                     formData={formData}
                     onChange={setFormData}
+                    shippingZones={shippingZones}
+                    loadingZones={loadingZones}
                     hasSavedProfile={hasSavedProfile}
                     isAr={isAr}
                   />
@@ -347,21 +393,59 @@ export default function CartSheet({ isOpen, onClose }: Props) {
 
             {/* Footer */}
             {items.length > 0 && step !== "confirmed" && (
-              <div className="p-6 border-t border-stone-200 dark:border-zinc-800 bg-stone-50/80 dark:bg-zinc-900/30 space-y-4">
-                <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 flex items-start gap-3">
-                  <Truck size={16} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-amber-800 dark:text-yellow-500 font-medium">
-                    {isAr
-                      ? "السعر لا يشمل مصاريف الشحن، سيتم حسابها عند التواصل عبر واتساب"
-                      : "Price ignores shipping costs, they will be calculated via WhatsApp"}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-stone-600 dark:text-zinc-400 font-bold font-cairo">{isAr ? "الإجمالي:" : "Total:"}</span>
-                  <span className="text-2xl font-black text-stone-900 dark:text-white font-cairo">
-                    {getTotalPrice()} <span className="text-sm font-bold text-stone-500 dark:text-zinc-500">{isAr ? "جنيه" : "EGP"}</span>
-                  </span>
-                </div>
+              <div className="p-6 border-t border-stone-200 dark:border-zinc-800 bg-stone-50/80 dark:bg-zinc-900/30 space-y-3.5">
+                {step === "checkout" ? (
+                  <div className="space-y-1.5 text-sm">
+                    <div className="flex items-center justify-between text-stone-600 dark:text-zinc-400">
+                      <span>{isAr ? "إجمالي المنتجات:" : "Subtotal:"}</span>
+                      <span className="font-bold">{subtotal} {isAr ? "ج.م" : "EGP"}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-stone-600 dark:text-zinc-400">
+                      <span className="flex items-center gap-1.5">
+                        <Truck size={14} className="text-amber-600 dark:text-yellow-500" />
+                        {selectedZone
+                          ? isAr
+                            ? `الشحن (${selectedZone.nameAr}):`
+                            : `Shipping (${selectedZone.nameEn}):`
+                          : isAr
+                            ? "الشحن:"
+                            : "Shipping:"}
+                      </span>
+                      <span className="font-bold text-amber-600 dark:text-yellow-400">
+                        {selectedZone
+                          ? `${shippingCost} ${isAr ? "ج.م" : "EGP"}`
+                          : isAr
+                            ? "اختر المنطقة"
+                            : "Select area"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-zinc-800">
+                      <span className="text-stone-900 dark:text-white font-black font-cairo">
+                        {isAr ? "الإجمالي النهائي:" : "Total:"}
+                      </span>
+                      <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-cairo">
+                        {finalTotal} <span className="text-sm font-bold text-stone-500 dark:text-zinc-500">{isAr ? "جنيه" : "EGP"}</span>
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 flex items-start gap-3">
+                      <Truck size={16} className="text-amber-600 dark:text-yellow-500 shrink-0 mt-0.5" />
+                      <p className="text-[11px] text-amber-800 dark:text-yellow-500 font-medium">
+                        {isAr
+                          ? "سيتم حساب تكلفة الشحن تلقائياً عند اختيار منطقتك أو محافظتك في الخطوة التالية"
+                          : "Shipping cost will be calculated automatically when you choose your area in the next step"}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-stone-600 dark:text-zinc-400 font-bold font-cairo">{isAr ? "إجمالي المنتجات:" : "Subtotal:"}</span>
+                      <span className="text-2xl font-black text-stone-900 dark:text-white font-cairo">
+                        {subtotal} <span className="text-sm font-bold text-stone-500 dark:text-zinc-500">{isAr ? "جنيه" : "EGP"}</span>
+                      </span>
+                    </div>
+                  </>
+                )}
                 {step === "cart" ? (
                   <>
                     <button
